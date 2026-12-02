@@ -41,6 +41,16 @@ Future<void> main() async {
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
 
+  static bool _shouldScale() {
+    try {
+      // Scale relative to 390x844 only on mobile viewports (< 600px).
+      // On tablets/web/desktop, keep logical pixels 1:1 so typography and paddings stay balanced.
+      return ScreenUtil().screenWidth < 600;
+    } catch (_) {
+      return true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -66,6 +76,15 @@ class MainApp extends StatelessWidget {
                 minTextAdapt: true,
                 splitScreenMode: true,
                 ensureScreenSize: true,
+                enableScaleWH: _shouldScale,
+                enableScaleText: _shouldScale,
+                fontSizeResolver: (fontSize, instance) {
+                  if (instance.screenWidth >= 600) {
+                    return fontSize.toDouble();
+                  }
+                  final scale = instance.scaleWidth.clamp(0.85, 1.15);
+                  return fontSize * scale;
+                },
                 builder: (context, child) {
                   return MaterialApp.router(
                     title: 'Mammo Care',

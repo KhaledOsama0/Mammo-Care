@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mammo_care/core/theme/app_colors.dart';
 import 'package:mammo_care/core/theme/app_text_styles.dart';
+import 'package:mammo_care/core/utils/context_ext.dart';
 
 class PassTextField extends StatefulWidget {
   const PassTextField({
@@ -42,7 +43,7 @@ class _PassTextFieldState extends State<PassTextField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       style: styles.inputText.copyWith(color: colors.textPrimary),
       decoration: InputDecoration(
-        fillColor: colors.inputBackground,
+        fillColor: context.isDark ? colors.inputBackground : colors.surface,
         filled: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         focusedBorder: OutlineInputBorder(
@@ -78,6 +79,7 @@ class _PassTextFieldState extends State<PassTextField> {
             width: 20.w,
             height: 20.h,
             fit: BoxFit.scaleDown,
+            colorFilter: ColorFilter.mode(colors.textHint, BlendMode.srcIn),
             errorBuilder: (_, __, ___) => Icon(
               Icons.lock_outline_rounded,
               size: 20.sp,

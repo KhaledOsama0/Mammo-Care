@@ -11,7 +11,7 @@ import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
 import '../widgets/auth_footer_text.dart';
 import '../widgets/auth_header.dart';
-import '../widgets/auth_responsive_scaffold.dart';
+import '../widgets/auth_scaffold.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/pass_text_field.dart';
 
@@ -60,9 +60,8 @@ class _LogInScreenState extends State<LogInScreen> {
       builder: (context, state) {
         final isLoading = state is AuthLoading;
 
-        final content = SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 16.h),
+        return AuthScaffold(
+          showBack: false,
           child: Form(
             key: _formKey,
             child: Column(
@@ -161,11 +160,6 @@ class _LogInScreenState extends State<LogInScreen> {
               ],
             ),
           ),
-        );
-
-        return AuthResponsiveScaffold(
-          showBack: false,
-          child: content,
         );
       },
     );

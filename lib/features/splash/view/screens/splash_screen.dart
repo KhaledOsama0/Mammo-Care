@@ -89,7 +89,7 @@ class _SplashScreenViewState extends State<_SplashScreenView>
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 580),
+              constraints: const BoxConstraints(maxWidth: 560),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32.0),
                 child: FadeTransition(
@@ -112,9 +112,9 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                             boxShadow: [
                               BoxShadow(
                                 color: colors.secondary.withValues(alpha: 0.18),
-                                blurRadius: 24,
+                                blurRadius: 20,
                                 spreadRadius: 0,
-                                offset: const Offset(0, 6),
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
@@ -144,7 +144,7 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                           context.l10n.appName,
                           textAlign: TextAlign.center,
                           style: textStyles.brandName.copyWith(
-                            fontSize: 34,
+                            fontSize: 32,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                             color: colors.primary,
@@ -166,6 +166,8 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                         ),
 
                         const Spacer(flex: 2),
+
+                        const SizedBox(height: 16),
 
                         // Subtitle disclaimer/branding
                         Text(
