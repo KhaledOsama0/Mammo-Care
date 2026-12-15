@@ -43,8 +43,6 @@ class MainApp extends StatelessWidget {
 
   static bool _shouldScale() {
     try {
-      // Scale relative to 390x844 only on mobile viewports (< 600px).
-      // On tablets/web/desktop, keep logical pixels 1:1 so typography and paddings stay balanced.
       return ScreenUtil().screenWidth < 600;
     } catch (_) {
       return true;
