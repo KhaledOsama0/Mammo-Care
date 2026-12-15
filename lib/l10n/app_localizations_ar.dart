@@ -172,7 +172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newAiScan => 'فحص ذكاء اصطناعي';
 
   @override
-  String get uploadAnImage => 'رفع صورة';
+  String get uploadAnImage => 'Upload an image';
 
   @override
   String get viewReports => 'عرض التقارير';
@@ -304,7 +304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiScanTitle => 'فحص ذكاء اصطناعي جديد';
 
   @override
-  String get uploadImage => 'رفع صورة';
+  String get uploadDocument => 'رفع مستند';
 
   @override
   String get takePhoto => 'التقاط صورة';

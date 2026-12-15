@@ -217,8 +217,8 @@
 
   "aiScanTitle": "New AI Scan",
   "@aiScanTitle": {},
-  "uploadImage": "Upload Image",
-  "@uploadImage": {},
+  "uploadDocument": "Upload Document",
+  "@uploadDocument": {},
   "takePhoto": "Take Photo",
   "@takePhoto": {},
   "analyzeImage": "Analyze Image",

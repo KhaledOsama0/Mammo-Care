@@ -54,3 +54,4 @@ app.*.map.json
 !.env.example
 !.env.json.example
 
+supabase/

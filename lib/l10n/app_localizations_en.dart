@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiScanTitle => 'New AI Scan';
 
   @override
-  String get uploadImage => 'Upload Image';
+  String get uploadDocument => 'Upload Document';
 
   @override
   String get takePhoto => 'Take Photo';

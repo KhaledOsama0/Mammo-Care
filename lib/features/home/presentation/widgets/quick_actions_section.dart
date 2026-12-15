@@ -32,7 +32,7 @@ class QuickActionsSection extends StatelessWidget {
             Expanded(
               child: QuickActionCard(
                 icon: Icons.camera_alt_rounded,
-                title: 'Upload Document',
+                title: l10n.uploadDocument,
                 color: colors.secondary,
                 onTap: () async {
                   final files = await FilePicker.pickFiles(

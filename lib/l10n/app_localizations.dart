@@ -662,11 +662,11 @@ abstract class AppLocalizations {
   /// **'New AI Scan'**
   String get aiScanTitle;
 
-  /// No description provided for @uploadImage.
+  /// No description provided for @uploadDocument.
   ///
   /// In en, this message translates to:
-  /// **'Upload Image'**
-  String get uploadImage;
+  /// **'Upload Document'**
+  String get uploadDocument;
 
   /// No description provided for @takePhoto.
   ///
