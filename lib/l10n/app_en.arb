@@ -272,6 +272,13 @@
   "@loading": {},
   "noData": "No data available",
   "@noData": {},
-  "patientId": "Patient ID",
-  "@patientId": {}
+    "patientId": "Patient ID",
+  "@patientId": {},
+
+  "uploadSubtitle": "Add your medical report of the area you would like our AI screening assistant to review.",
+  "chooseFile": "Choose a file",
+  "chooseFileHint": "PDF, JPG or PNG · up to 10 MB",
+  "uploadFile": "Upload",
+  "chooseDifferentFile": "Choose a different file",
+  "fileTooLarge": "That file is larger than 10 MB."
 }

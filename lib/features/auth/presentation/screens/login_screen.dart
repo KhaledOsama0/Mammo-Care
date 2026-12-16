@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mammo_care/core/widgets/app_scaffold.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -11,7 +12,6 @@ import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
 import '../widgets/auth_footer_text.dart';
 import '../widgets/auth_header.dart';
-import '../widgets/auth_scaffold.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/pass_text_field.dart';
 
@@ -60,7 +60,7 @@ class _LogInScreenState extends State<LogInScreen> {
       builder: (context, state) {
         final isLoading = state is AuthLoading;
 
-        return AuthScaffold(
+        return AppScaffold(
           showBack: false,
           child: Form(
             key: _formKey,

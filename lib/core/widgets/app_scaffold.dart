@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mammo_care/features/auth/presentation/widgets/auth_app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
-import 'auth_app_bar.dart';
 
 /// Shared responsive scaffold for Auth screens.
 /// Keeps the same clean design across Mobile and Web without a floating mobile frame,
 /// while constraining form width cleanly on wider viewports.
-class AuthScaffold extends StatelessWidget {
-  const AuthScaffold({
+class AppScaffold extends StatelessWidget {
+  const AppScaffold({
     super.key,
     required this.child,
     this.showBack = false,
@@ -36,9 +36,8 @@ class AuthScaffold extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final minHeight =
-                (constraints.maxHeight - (verticalPadding * 2))
-                    .clamp(0.0, double.infinity);
+            final minHeight = (constraints.maxHeight - (verticalPadding * 2))
+                .clamp(0.0, double.infinity);
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),

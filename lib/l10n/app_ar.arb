@@ -137,5 +137,12 @@
   "retry": "إعادة المحاولة",
   "loading": "جاري التحميل...",
   "noData": "لا توجد بيانات متاحة",
-  "patientId": "رقم المريض"
+  "patientId": "رقم المريض",
+
+  "uploadSubtitle": "أضف الماموجرام أو التقرير الطبي وسنتولى الباقي.",
+  "chooseFile": "اختر ملفًا",
+  "chooseFileHint": "PDF أو JPG أو PNG · حتى 10 ميجابايت",
+  "uploadFile": "رفع",
+  "chooseDifferentFile": "اختر ملفًا آخر",
+  "fileTooLarge": "حجم الملف أكبر من 10 ميجابايت."
 }

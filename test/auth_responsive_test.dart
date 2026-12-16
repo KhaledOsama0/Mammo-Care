@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mammo_care/core/router/app_router.dart';
 import 'package:mammo_care/core/router/app_routes.dart';
+import 'package:mammo_care/core/widgets/app_scaffold.dart';
 import 'package:mammo_care/features/auth/presentation/screens/forgot_pass_screen.dart';
 import 'package:mammo_care/features/auth/presentation/screens/login_screen.dart';
 import 'package:mammo_care/features/auth/presentation/screens/reset_pass_screen.dart';
 import 'package:mammo_care/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:mammo_care/features/auth/presentation/widgets/auth_header.dart';
-import 'package:mammo_care/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:mammo_care/features/splash/view/screens/splash_screen.dart';
 import 'package:mammo_care/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LogInScreen), findsOneWidget);
-    expect(find.byType(AuthScaffold), findsOneWidget);
+    expect(find.byType(AppScaffold), findsOneWidget);
 
     // Verify form width is constrained cleanly on wide web viewport (<= 460)
     final formBox = tester.getSize(find.byType(Form));
@@ -61,7 +61,7 @@ void main() {
     // Verify no floating mobile card decoration on AuthScaffold
     final scaffold = tester.widget<Scaffold>(
       find.descendant(
-        of: find.byType(AuthScaffold),
+        of: find.byType(AppScaffold),
         matching: find.byType(Scaffold),
       ),
     );

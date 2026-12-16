@@ -386,4 +386,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get patientId => 'رقم المريض';
+
+  @override
+  String get uploadSubtitle =>
+      'أضف الماموجرام أو التقرير الطبي وسنتولى الباقي.';
+
+  @override
+  String get chooseFile => 'اختر ملفًا';
+
+  @override
+  String get chooseFileHint => 'PDF أو JPG أو PNG · حتى 10 ميجابايت';
+
+  @override
+  String get uploadFile => 'رفع';
+
+  @override
+  String get chooseDifferentFile => 'اختر ملفًا آخر';
+
+  @override
+  String get fileTooLarge => 'حجم الملف أكبر من 10 ميجابايت.';
 }

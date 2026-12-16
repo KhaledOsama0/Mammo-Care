@@ -385,4 +385,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get patientId => 'Patient ID';
+
+  @override
+  String get uploadSubtitle =>
+      'Add your medical report of the area you would like our AI screening assistant to review.';
+
+  @override
+  String get chooseFile => 'Choose a file';
+
+  @override
+  String get chooseFileHint => 'PDF, JPG or PNG · up to 10 MB';
+
+  @override
+  String get uploadFile => 'Upload';
+
+  @override
+  String get chooseDifferentFile => 'Choose a different file';
+
+  @override
+  String get fileTooLarge => 'That file is larger than 10 MB.';
 }

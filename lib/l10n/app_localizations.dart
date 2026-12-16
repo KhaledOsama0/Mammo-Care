@@ -823,6 +823,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Patient ID'**
   String get patientId;
+
+  /// No description provided for @uploadSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your medical report of the area you would like our AI screening assistant to review.'**
+  String get uploadSubtitle;
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get chooseFile;
+
+  /// No description provided for @chooseFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPG or PNG · up to 10 MB'**
+  String get chooseFileHint;
+
+  /// No description provided for @uploadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadFile;
+
+  /// No description provided for @chooseDifferentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different file'**
+  String get chooseDifferentFile;
+
+  /// No description provided for @fileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is larger than 10 MB.'**
+  String get fileTooLarge;
 }
 
 class _AppLocalizationsDelegate
