@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../auth/view_model/auth_cubit.dart';
 import '../../../auth/view_model/auth_state.dart';
+import '../../../profile/view_model/profile_cubit.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_content.dart';
 
@@ -16,27 +15,25 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final l10n = context.l10n;
-    final isDesktopOrWeb = context.isDesktopOrWeb;
+    final isWide = context.screenWidth >= 800;
 
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
-        if (state is Unauthenticated) {
-          context.go(AppRoutes.login);
-        }
-      },
-      builder: (context, state) {
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, authState) {
         final authCubit = context.read<AuthCubit>();
-        final user = state is Authenticated ? state.user : authCubit.currentUser;
-        final displayName = user?.displayName ?? l10n.welcomeBack;
-        final email = user?.email ?? '';
+        final user =
+            authState is Authenticated ? authState.user : authCubit.currentUser;
+        final profileState = context.watch<ProfileCubit>().state;
+        final displayName = profileState.profile?.displayName ??
+            user?.displayName ??
+            l10n.welcomeBack;
+        final email = profileState.profile?.email ?? user?.email ?? '';
 
         return Scaffold(
-          backgroundColor:
-              isDesktopOrWeb ? colors.surfaceVariant : colors.background,
+          backgroundColor: isWide ? colors.surfaceVariant : colors.background,
           appBar: const HomeAppBar(),
           body: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
+              constraints: BoxConstraints(maxWidth: isWide ? 720 : 600),
               child: HomeContent(displayName: displayName, email: email),
             ),
           ),

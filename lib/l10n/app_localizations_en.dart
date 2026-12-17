@@ -388,20 +388,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'Add your medical report of the area you would like our AI screening assistant to review.';
+      'Add one or more scans or medical files in any format for our AI screening assistant.';
 
   @override
-  String get chooseFile => 'Choose a file';
+  String get chooseFile => 'Choose files';
 
   @override
-  String get chooseFileHint => 'PDF, JPG or PNG · up to 10 MB';
+  String get chooseFileHint =>
+      'Any format (JPG, PNG, PDF, DICOM...) · up to 50 MB each';
 
   @override
-  String get uploadFile => 'Upload';
+  String get uploadFile => 'Analyze & Save';
 
   @override
-  String get chooseDifferentFile => 'Choose a different file';
+  String get chooseDifferentFile => 'Add more files';
 
   @override
-  String get fileTooLarge => 'That file is larger than 10 MB.';
+  String get fileTooLarge => 'File exceeds the 50 MB limit.';
+
+  @override
+  String get readyToUpload => 'Ready to analyze';
+
+  @override
+  String get analyzingFiles => 'Analyzing files with AI...';
+
+  @override
+  String get uploadingFiles => 'Uploading files securely...';
+
+  @override
+  String get savingResult => 'Saving report to your account...';
+
+  @override
+  String get mockModeBanner =>
+      'Demo AI Mode · Results are simulated and saved to your Supabase backend';
+
+  @override
+  String get analysisResultTitle => 'Analysis Result';
+
+  @override
+  String get confidenceScore => 'Confidence';
+
+  @override
+  String get clinicalSummary => 'Clinical Summary';
+
+  @override
+  String get keyFindings => 'Key Findings';
+
+  @override
+  String get recommendedNextSteps => 'Recommended Next Steps';
+
+  @override
+  String get attachedFiles => 'Attached Files';
+
+  @override
+  String get openFile => 'Open';
+
+  @override
+  String filesCount(int count) {
+    return '$count file(s)';
+  }
+
+  @override
+  String get noReportsYet => 'No reports yet';
+
+  @override
+  String get noReportsSubtitle =>
+      'Upload your first scan or medical report to get an AI screening summary.';
+
+  @override
+  String get startFirstScan => 'Start New Scan';
+
+  @override
+  String get deleteReportTitle => 'Delete report?';
+
+  @override
+  String get deleteReportConfirm =>
+      'This will permanently remove this analysis and its attached files.';
+
+  @override
+  String get reportDeleted => 'Report deleted.';
+
+  @override
+  String get filterCompleted => 'Completed';
+
+  @override
+  String get filterRejected => 'Rejected / Failed';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get phoneHint => 'Enter your phone number';
+
+  @override
+  String get selectDateOfBirth => 'Select date of birth';
+
+  @override
+  String get profileSaved => 'Profile updated successfully.';
+
+  @override
+  String get personalDetails => 'Personal details';
+
+  @override
+  String get signInRequiredAction =>
+      'Please sign in to save and view your records.';
+
+  @override
+  String get navScan => 'Scan';
 }

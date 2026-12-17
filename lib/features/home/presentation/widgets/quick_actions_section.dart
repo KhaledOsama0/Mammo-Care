@@ -1,7 +1,7 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mammo_care/features/home/presentation/screens/upload_document_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/context_ext.dart';
@@ -32,15 +32,10 @@ class QuickActionsSection extends StatelessWidget {
           children: [
             Expanded(
               child: QuickActionCard(
-                icon: Icons.camera_alt_rounded,
-                title: l10n.uploadDocument,
+                icon: Icons.document_scanner_rounded,
+                title: l10n.newAiScan,
                 color: colors.secondary,
-                onTap: () async {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                        builder: (_) => const UploadDocumentScreen()),
-                  );
-                },
+                onTap: () => context.go(AppRoutes.scan),
               ),
             ),
             SizedBox(width: 12.w),
@@ -49,7 +44,7 @@ class QuickActionsSection extends StatelessWidget {
                 icon: Icons.description_rounded,
                 title: l10n.viewReports,
                 color: colors.primary,
-                onTap: () {},
+                onTap: () => context.go(AppRoutes.reports),
               ),
             ),
           ],

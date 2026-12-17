@@ -827,38 +827,206 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Add your medical report of the area you would like our AI screening assistant to review.'**
+  /// **'Add one or more scans or medical files in any format for our AI screening assistant.'**
   String get uploadSubtitle;
 
   /// No description provided for @chooseFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose a file'**
+  /// **'Choose files'**
   String get chooseFile;
 
   /// No description provided for @chooseFileHint.
   ///
   /// In en, this message translates to:
-  /// **'PDF, JPG or PNG · up to 10 MB'**
+  /// **'Any format (JPG, PNG, PDF, DICOM...) · up to 50 MB each'**
   String get chooseFileHint;
 
   /// No description provided for @uploadFile.
   ///
   /// In en, this message translates to:
-  /// **'Upload'**
+  /// **'Analyze & Save'**
   String get uploadFile;
 
   /// No description provided for @chooseDifferentFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose a different file'**
+  /// **'Add more files'**
   String get chooseDifferentFile;
 
   /// No description provided for @fileTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'That file is larger than 10 MB.'**
+  /// **'File exceeds the 50 MB limit.'**
   String get fileTooLarge;
+
+  /// No description provided for @readyToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to analyze'**
+  String get readyToUpload;
+
+  /// No description provided for @analyzingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing files with AI...'**
+  String get analyzingFiles;
+
+  /// No description provided for @uploadingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading files securely...'**
+  String get uploadingFiles;
+
+  /// No description provided for @savingResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving report to your account...'**
+  String get savingResult;
+
+  /// No description provided for @mockModeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo AI Mode · Results are simulated and saved to your Supabase backend'**
+  String get mockModeBanner;
+
+  /// No description provided for @analysisResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis Result'**
+  String get analysisResultTitle;
+
+  /// No description provided for @confidenceScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get confidenceScore;
+
+  /// No description provided for @clinicalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Summary'**
+  String get clinicalSummary;
+
+  /// No description provided for @keyFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Key Findings'**
+  String get keyFindings;
+
+  /// No description provided for @recommendedNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended Next Steps'**
+  String get recommendedNextSteps;
+
+  /// No description provided for @attachedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached Files'**
+  String get attachedFiles;
+
+  /// No description provided for @openFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openFile;
+
+  /// No description provided for @filesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} file(s)'**
+  String filesCount(int count);
+
+  /// No description provided for @noReportsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports yet'**
+  String get noReportsYet;
+
+  /// No description provided for @noReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your first scan or medical report to get an AI screening summary.'**
+  String get noReportsSubtitle;
+
+  /// No description provided for @startFirstScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start New Scan'**
+  String get startFirstScan;
+
+  /// No description provided for @deleteReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete report?'**
+  String get deleteReportTitle;
+
+  /// No description provided for @deleteReportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently remove this analysis and its attached files.'**
+  String get deleteReportConfirm;
+
+  /// No description provided for @reportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Report deleted.'**
+  String get reportDeleted;
+
+  /// No description provided for @filterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get filterCompleted;
+
+  /// No description provided for @filterRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected / Failed'**
+  String get filterRejected;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number'**
+  String get phoneHint;
+
+  /// No description provided for @selectDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date of birth'**
+  String get selectDateOfBirth;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully.'**
+  String get profileSaved;
+
+  /// No description provided for @personalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get personalDetails;
+
+  /// No description provided for @signInRequiredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to save and view your records.'**
+  String get signInRequiredAction;
+
+  /// No description provided for @navScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get navScan;
 }
 
 class _AppLocalizationsDelegate

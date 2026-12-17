@@ -5,15 +5,25 @@ abstract class AppConstants {
 
   // Supabase Tables
   static const String profilesTable = 'profiles';
-  static const String reportsTable = 'reports';
-  static const String appointmentsTable = 'appointments';
-  static const String doctorsTable = 'doctors';
-  static const String carePlanTasksTable = 'care_plan_tasks';
+  static const String analysesTable = 'analyses';
+  static const String analysisFilesTable = 'analysis_files';
 
-  // Storage Buckets
-  static const String reportsBucket = 'reports';
-  static const String avatarsBucket = 'avatars';
-  static const String scansBucket = 'scans';
+  // Supabase Storage Buckets
+  static const String medicalFilesBucket = 'medical-files';
+
+  // Upload & Storage Limits (aligned with medical-files bucket: 50 MiB, any format)
+  static const int maxUploadFileBytes = 50 * 1024 * 1024;
+  static const int signedUrlExpirySeconds = 3600;
+
+  // AI Integration (leave AI_API_URL empty to run MockAiAnalysisService)
+  static const String aiApiBaseUrl = String.fromEnvironment(
+    'AI_API_URL',
+    defaultValue: '',
+  );
+  static const String aiPredictEndpoint = String.fromEnvironment(
+    'AI_PREDICT_ENDPOINT',
+    defaultValue: '/predict',
+  );
 
   // Shared Preferences Keys
   static const String localeKey = 'app_locale';

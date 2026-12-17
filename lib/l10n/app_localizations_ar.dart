@@ -172,7 +172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newAiScan => 'فحص ذكاء اصطناعي';
 
   @override
-  String get uploadAnImage => 'Upload an image';
+  String get uploadAnImage => 'رفع صورة';
 
   @override
   String get viewReports => 'عرض التقارير';
@@ -389,20 +389,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'أضف الماموجرام أو التقرير الطبي وسنتولى الباقي.';
+      'أضف صورة أشعة أو أكثر أو أي ملفات طبية بأي صيغة لتحليلها بالذكاء الاصطناعي.';
 
   @override
-  String get chooseFile => 'اختر ملفًا';
+  String get chooseFile => 'اختر ملفات';
 
   @override
-  String get chooseFileHint => 'PDF أو JPG أو PNG · حتى 10 ميجابايت';
+  String get chooseFileHint =>
+      'أي صيغة (JPG, PNG, PDF, DICOM...) · حتى 50 ميجابايت للملف';
 
   @override
-  String get uploadFile => 'رفع';
+  String get uploadFile => 'تحليل وحفظ';
 
   @override
-  String get chooseDifferentFile => 'اختر ملفًا آخر';
+  String get chooseDifferentFile => 'إضافة ملفات أخرى';
 
   @override
-  String get fileTooLarge => 'حجم الملف أكبر من 10 ميجابايت.';
+  String get fileTooLarge => 'حجم الملف أكبر من الحد الأقصى 50 ميجابايت.';
+
+  @override
+  String get readyToUpload => 'جاهز للتحليل';
+
+  @override
+  String get analyzingFiles => 'جاري فحص الملفات بالذكاء الاصطناعي...';
+
+  @override
+  String get uploadingFiles => 'جاري رفع الملفات بأمان...';
+
+  @override
+  String get savingResult => 'جاري حفظ التقرير في حسابك...';
+
+  @override
+  String get mockModeBanner =>
+      'وضع التجربة (Mock AI) · النتائج تجريبية وتُحفظ فعلياً في Supabase';
+
+  @override
+  String get analysisResultTitle => 'نتيجة التحليل';
+
+  @override
+  String get confidenceScore => 'نسبة الثقة';
+
+  @override
+  String get clinicalSummary => 'الملخص الطبي';
+
+  @override
+  String get keyFindings => 'أبرز الملاحظات';
+
+  @override
+  String get recommendedNextSteps => 'الخطوات المقترحة';
+
+  @override
+  String get attachedFiles => 'الملفات المرفقة';
+
+  @override
+  String get openFile => 'فتح';
+
+  @override
+  String filesCount(int count) {
+    return '$count ملف';
+  }
+
+  @override
+  String get noReportsYet => 'لا توجد تقارير بعد';
+
+  @override
+  String get noReportsSubtitle =>
+      'ارفع أول أشعة أو ملف طبي للحصول على ملخص فحص بالذكاء الاصطناعي.';
+
+  @override
+  String get startFirstScan => 'ابدأ فحصاً جديداً';
+
+  @override
+  String get deleteReportTitle => 'حذف التقرير؟';
+
+  @override
+  String get deleteReportConfirm =>
+      'سيتم حذف هذا التحليل وجميع الملفات المرفقة به نهائياً.';
+
+  @override
+  String get reportDeleted => 'تم حذف التقرير.';
+
+  @override
+  String get filterCompleted => 'مكتمل';
+
+  @override
+  String get filterRejected => 'مرفوض / فشل';
+
+  @override
+  String get phoneNumber => 'رقم الهاتف';
+
+  @override
+  String get phoneHint => 'أدخل رقم هاتفك';
+
+  @override
+  String get selectDateOfBirth => 'اختر تاريخ الميلاد';
+
+  @override
+  String get profileSaved => 'تم تحديث الملف الشخصي بنجاح.';
+
+  @override
+  String get personalDetails => 'البيانات الشخصية';
+
+  @override
+  String get signInRequiredAction => 'يرجى تسجيل الدخول لحفظ وعرض سجلاتك.';
+
+  @override
+  String get navScan => 'فحص';
 }

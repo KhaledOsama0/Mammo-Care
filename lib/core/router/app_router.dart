@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/analyses/model/analysis_model.dart';
+import '../../features/analyses/presentation/screens/analysis_result_screen.dart';
+import '../../features/analyses/presentation/screens/reports_screen.dart';
 import '../../features/auth/presentation/screens/forgot_pass_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/reset_pass_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/home/presentation/screens/upload_document_screen.dart';
 import '../../features/onboarding/view/screens/onboarding_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
 import '../../features/splash/view/screens/splash_screen.dart';
+import '../widgets/main_shell_scaffold.dart';
 import 'app_routes.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey =
@@ -47,10 +53,63 @@ class AppRouter {
         name: 'resetPassword',
         builder: (context, state) => const ResetPassScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        name: 'home',
-        builder: (context, state) => const HomeScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShellScaffold(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                name: 'home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.scan,
+                name: 'scan',
+                builder: (context, state) => const UploadDocumentScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.reports,
+                name: 'reports',
+                builder: (context, state) => const ReportsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    name: 'analysisResult',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) {
+                      final id = state.pathParameters['id'] ?? '';
+                      final extra = state.extra;
+                      return AnalysisResultScreen(
+                        analysisId: id,
+                        initialAnalysis: extra is AnalysisModel ? extra : null,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                name: 'profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
   );

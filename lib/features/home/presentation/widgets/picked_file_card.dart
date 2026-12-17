@@ -1,30 +1,35 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/context_ext.dart';
+import '../../../analyses/model/picked_upload_file.dart';
 
 class PickedFileCard extends StatelessWidget {
   const PickedFileCard({
     super.key,
     required this.file,
     required this.onRemove,
+    this.enabled = true,
   });
 
-  final PlatformFile file;
+  final PickedUploadFile file;
   final VoidCallback onRemove;
+  final bool enabled;
 
-  String get size {
-    final bytes = file.lengthSync() ?? 0;
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  IconData _resolveIcon() {
+    if (file.isImage) return Icons.image_rounded;
+    if (file.isPdf) return Icons.picture_as_pdf_rounded;
+    if (file.isDicom) return Icons.medical_information_rounded;
+    return Icons.insert_drive_file_rounded;
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final styles = AppTextStyles.of(context);
+    final l10n = context.l10n;
+    final ext = file.resolvedExtension.toUpperCase();
 
     return Container(
       padding: EdgeInsets.all(14.w),
@@ -43,19 +48,32 @@ class PickedFileCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 52.w,
-            height: 52.w,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               color: colors.secondary.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(14.r),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              Icons.insert_drive_file_rounded,
-              color: colors.secondary,
-              size: 24.sp,
-            ),
+            child: file.isImage
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.memory(
+                      file.bytes,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Icon(
+                        _resolveIcon(),
+                        color: colors.secondary,
+                        size: 24,
+                      ),
+                    ),
+                  )
+                : Icon(
+                    _resolveIcon(),
+                    color: colors.primary,
+                    size: 24,
+                  ),
           ),
-          SizedBox(width: 14.w),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,29 +84,58 @@ class PickedFileCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: styles.labelLarge.copyWith(color: colors.textPrimary),
                 ),
-                SizedBox(height: 2.h),
-                Text(
-                  '$size · ready to upload',
-                  style: styles.caption.copyWith(color: colors.textSecondary),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    if (ext.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          ext,
+                          style: styles.labelSmall.copyWith(
+                            fontSize: 10,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Expanded(
+                      child: Text(
+                        '${file.formattedSize} · ${l10n.readyToUpload}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: styles.caption
+                            .copyWith(color: colors.textSecondary),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          SizedBox(width: 8.w),
+          const SizedBox(width: 8),
           InkWell(
-            onTap: onRemove,
-            borderRadius: BorderRadius.circular(9.r),
+            onTap: enabled ? onRemove : null,
+            borderRadius: BorderRadius.circular(9),
             child: Container(
-              width: 28.w,
-              height: 28.w,
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
                 color: colors.surfaceVariant,
-                borderRadius: BorderRadius.circular(9.r),
+                borderRadius: BorderRadius.circular(9),
               ),
               child: Icon(
                 Icons.close_rounded,
-                size: 16.sp,
-                color: colors.textSecondary,
+                size: 16,
+                color: enabled ? colors.textSecondary : colors.textHint,
               ),
             ),
           ),

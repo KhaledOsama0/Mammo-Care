@@ -7,7 +7,9 @@ import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
+import 'features/analyses/view_model/reports_cubit.dart';
 import 'features/auth/view_model/auth_cubit.dart';
+import 'features/profile/view_model/profile_cubit.dart';
 import 'l10n/app_localizations.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
@@ -61,6 +63,12 @@ class MainApp extends StatelessWidget {
         ),
         BlocProvider<AuthCubit>(
           create: (_) => AuthCubit()..checkAuthStatus(),
+        ),
+        BlocProvider<ReportsCubit>(
+          create: (_) => ReportsCubit(),
+        ),
+        BlocProvider<ProfileCubit>(
+          create: (_) => ProfileCubit(),
         ),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(

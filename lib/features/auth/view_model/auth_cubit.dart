@@ -26,6 +26,14 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Re-emit the authenticated user after profile metadata updates.
+  void refreshUser() {
+    final user = _authRepository.currentUser;
+    if (_authRepository.isAuthenticated && user != null) {
+      emit(Authenticated(user));
+    }
+  }
+
   /// Sign In with Email & Password
   Future<void> signIn({
     required String email,
