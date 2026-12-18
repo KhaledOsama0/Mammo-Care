@@ -481,7 +481,7 @@ void main() {
       expect(find.text('اختر ملفات'), findsOneWidget);
     });
 
-    testWidgets('MainShellScaffold shows NavigationRail on Web and BottomBar on Mobile',
+    testWidgets('MainShellScaffold shows WebTopNavBar on Web/Tablet and BottomBar on Mobile',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -513,11 +513,32 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationRail), findsOneWidget);
 
-      // Resize to mobile viewport
+      // Web desktop shows unified top bar without NavigationRail or BottomNavigationBar
+      expect(find.byKey(const Key('web_top_nav')), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+
+      // Tapping Reports in top navbar navigates cleanly to ReportsScreen
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('web_top_nav')),
+          matching: find.text('Reports'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportsScreen), findsOneWidget);
+
+      // Narrow web/tablet (640x800) still shows top navbar cleanly without overflow
+      tester.view.physicalSize = const Size(640, 800);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('web_top_nav')), findsOneWidget);
+      expect(find.byType(BottomNavigationBar), findsNothing);
+
+      // Resize to mobile viewport (< 600) -> switches to BottomNavigationBar
       tester.view.physicalSize = const Size(390, 844);
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('web_top_nav')), findsNothing);
       expect(find.byType(BottomNavigationBar), findsOneWidget);
     });
   });

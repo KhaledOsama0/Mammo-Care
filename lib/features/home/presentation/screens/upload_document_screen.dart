@@ -11,6 +11,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
+import '../../../../core/widgets/main_shell_scaffold.dart';
 import '../../../analyses/model/picked_upload_file.dart';
 import '../../../analyses/repository/analysis_repository.dart';
 import '../../../analyses/view_model/reports_cubit.dart';
@@ -129,10 +130,13 @@ class _UploadDocumentView extends StatelessWidget {
     final styles = AppTextStyles.of(context);
     final l10n = context.l10n;
     final isMockAi = AppConstants.aiApiBaseUrl.trim().isEmpty;
+    final hasTopNav = MainShellScope.hasTopNav(context);
 
     return AppScaffold(
       showBack: showBack,
-      maxWidth: 640,
+      showAppBar: !hasTopNav,
+      backgroundColor: hasTopNav ? colors.surfaceVariant : null,
+      maxWidth: 680,
       child: BlocBuilder<ScanCubit, ScanState>(
         builder: (context, state) {
           return Column(

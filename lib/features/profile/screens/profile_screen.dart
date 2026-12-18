@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
+import '../../../../core/widgets/main_shell_scaffold.dart';
 import '../../auth/view_model/auth_cubit.dart';
 import '../../home/presentation/widgets/home_app_bar.dart';
 import '../../home/presentation/widgets/sign_out_button.dart';
@@ -104,11 +105,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final styles = AppTextStyles.of(context);
     final l10n = context.l10n;
     final isArabic = context.isRtl;
-    final isWide = context.screenWidth >= 800;
+    final hasTopNav = MainShellScope.hasTopNav(context);
+    final isWide = context.screenWidth >= 600;
 
     return Scaffold(
       backgroundColor: isWide ? colors.surfaceVariant : colors.background,
-      appBar: const HomeAppBar(),
+      appBar: hasTopNav ? null : const HomeAppBar(),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),

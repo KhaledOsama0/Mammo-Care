@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/widgets/main_shell_scaffold.dart';
 import '../../../auth/view_model/auth_cubit.dart';
 import '../../../auth/view_model/auth_state.dart';
 import '../../../profile/view_model/profile_cubit.dart';
@@ -15,7 +16,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final l10n = context.l10n;
-    final isWide = context.screenWidth >= 800;
+    final hasTopNav = MainShellScope.hasTopNav(context);
+    final isWide = context.screenWidth >= 600;
 
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
@@ -30,10 +32,10 @@ class HomeScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: isWide ? colors.surfaceVariant : colors.background,
-          appBar: const HomeAppBar(),
+          appBar: hasTopNav ? null : const HomeAppBar(),
           body: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: isWide ? 720 : 600),
+              constraints: BoxConstraints(maxWidth: isWide ? 780 : 600),
               child: HomeContent(displayName: displayName, email: email),
             ),
           ),
