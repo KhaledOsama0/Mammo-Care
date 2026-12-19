@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/constants/app_constants.dart';
@@ -62,6 +63,7 @@ class AuthRepository {
         throw const AuthException('User could not be found.');
       }
 
+      await _persistAuthPreferences(user.email ?? email.trim());
       return UserModel.fromSupabaseUser(user);
     } catch (e) {
       rethrow;
@@ -107,6 +109,7 @@ class AuthRepository {
         // Silently ignore if profiles table schema differs or has triggers
       }
 
+      await _persistAuthPreferences(user.email ?? email.trim());
       return UserModel.fromSupabaseUser(user);
     } catch (e) {
       rethrow;
@@ -148,6 +151,29 @@ class AuthRepository {
       await client.auth.signOut();
     } catch (e) {
       rethrow;
+    }
+  }
+
+  /// Reads the last authenticated email cached in SharedPreferences.
+  Future<String?> getSavedEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(AppConstants.lastEmailKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _persistAuthPreferences(String email) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(AppConstants.onboardingKey, true);
+      final normalized = email.trim();
+      if (normalized.isNotEmpty) {
+        await prefs.setString(AppConstants.lastEmailKey, normalized);
+      }
+    } catch (_) {
+      // Non-fatal: auth succeeds even if local preferences storage is unavailable.
     }
   }
 

@@ -11,14 +11,18 @@ class SplashCubit extends Cubit<SplashState> {
       : _authRepository = authRepository ?? AuthRepository(),
         super(const SplashInitial());
 
-  Future<void> init({bool forceShowOnboarding = true}) async {
+  Future<void> init({
+    bool forceShowOnboarding = false,
+    Duration delay = const Duration(milliseconds: 2500),
+  }) async {
     emit(const SplashLoading());
 
     // Allow user to see branding animation (2.5 seconds)
-    await Future.delayed(const Duration(milliseconds: 2500));
+    if (delay > Duration.zero) {
+      await Future.delayed(delay);
+    }
 
     try {
-      // دائماً الانتقال إلى الـ Onboarding لعرض التدفق كاملاً للدكتور
       if (forceShowOnboarding) {
         emit(const SplashNavigating(SplashNavigationTarget.onboarding));
         return;

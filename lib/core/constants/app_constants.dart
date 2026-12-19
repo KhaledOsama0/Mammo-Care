@@ -29,4 +29,5 @@ abstract class AppConstants {
   static const String localeKey = 'app_locale';
   static const String themeKey = 'app_theme';
   static const String onboardingKey = 'onboarding_done';
+  static const String lastEmailKey = 'last_user_email';
 }

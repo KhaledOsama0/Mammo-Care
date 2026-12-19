@@ -27,6 +27,20 @@ class _LogInScreenState extends State<LogInScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedEmail();
+  }
+
+  Future<void> _loadSavedEmail() async {
+    final savedEmail = await context.read<AuthCubit>().repository.getSavedEmail();
+    if (!mounted || savedEmail == null || savedEmail.isEmpty) return;
+    if (emailController.text.isEmpty) {
+      emailController.text = savedEmail;
+    }
+  }
+
   void _onSignInPressed() {
     if (_formKey.currentState?.validate() ?? false) {
       context.read<AuthCubit>().signIn(

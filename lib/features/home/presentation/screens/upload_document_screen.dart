@@ -1,9 +1,7 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -61,37 +59,6 @@ class _UploadDocumentView extends StatelessWidget {
     if (!context.mounted) return;
     cubit.addFiles(
       converted,
-      fileTooLargeMessage: l10n.fileTooLarge,
-    );
-  }
-
-  Future<void> _takePhoto(BuildContext context) async {
-    final l10n = context.l10n;
-    final cubit = context.read<ScanCubit>();
-
-    final picker = ImagePicker();
-    final photo = await picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 90,
-    );
-    if (photo == null || !context.mounted) return;
-
-    final bytes = await photo.readAsBytes();
-    final name = photo.name.isEmpty
-        ? 'camera_scan_${DateTime.now().millisecondsSinceEpoch}.jpg'
-        : photo.name;
-
-    if (!context.mounted) return;
-    cubit.addFiles(
-      [
-        PickedUploadFile(
-          name: name,
-          bytes: bytes,
-          size: bytes.length,
-          extension: name.contains('.') ? name.split('.').last : 'jpg',
-          mimeType: photo.mimeType ?? 'image/jpeg',
-        ),
-      ],
       fileTooLargeMessage: l10n.fileTooLarge,
     );
   }
@@ -212,50 +179,18 @@ class _UploadDocumentView extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: state.isSubmitting
-                          ? null
-                          : () => _pickAnyFiles(context),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(l10n.chooseDifferentFile),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                      ),
-                    ),
-                    if (!kIsWeb)
-                      OutlinedButton.icon(
-                        onPressed: state.isSubmitting
-                            ? null
-                            : () => _takePhoto(context),
-                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                        label: Text(l10n.takePhoto),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 42),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              if (!kIsWeb && state.files.isEmpty) ...[
-                const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: state.isSubmitting
-                      ? null
-                      : () => _takePhoto(context),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                  label: Text(l10n.takePhoto),
+                  onPressed:
+                      state.isSubmitting ? null : () => _pickAnyFiles(context),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l10n.chooseDifferentFile),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                  ),
                 ),
               ],
               if (state.errorMessage != null) ...[

@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mammo_care/core/constants/app_constants.dart';
 import 'package:mammo_care/core/localization/locale_cubit.dart';
 import 'package:mammo_care/core/router/app_router.dart';
 import 'package:mammo_care/core/router/app_routes.dart';
 import 'package:mammo_care/core/theme/app_theme.dart';
 import 'package:mammo_care/core/theme/theme_cubit.dart';
+import 'package:mammo_care/features/auth/presentation/screens/login_screen.dart';
+import 'package:mammo_care/features/onboarding/view_model/onboarding_cubit.dart';
+import 'package:mammo_care/features/splash/view_model/splash_cubit.dart';
+import 'package:mammo_care/features/splash/view_model/splash_state.dart';
 import 'package:mammo_care/features/analyses/model/analysis_file_model.dart';
 import 'package:mammo_care/features/analyses/model/analysis_model.dart';
 import 'package:mammo_care/features/analyses/model/analysis_result_details.dart';
@@ -344,6 +349,45 @@ void main() {
       expect(cubit.state.profile?.phone, '01234567890');
       await cubit.close();
     });
+
+    test('OnboardingCubit & SplashCubit use SharedPreferences for routing',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+
+      // 1. Fresh launch -> Onboarding
+      final splashFresh = SplashCubit(authRepository: _FakeAuthRepository());
+      await splashFresh.init(delay: Duration.zero);
+      expect(
+        splashFresh.state,
+        const SplashNavigating(SplashNavigationTarget.onboarding),
+      );
+      await splashFresh.close();
+
+      // 2. OnboardingCubit persists onboarding_done = true
+      final onboardingCubit = OnboardingCubit();
+      await onboardingCubit.completeOnboarding();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(AppConstants.onboardingKey), isTrue);
+      await onboardingCubit.close();
+
+      // 3. Returning authenticated user -> Home
+      final splashAuthed = SplashCubit(authRepository: _FakeAuthRepository());
+      await splashAuthed.init(delay: Duration.zero);
+      expect(
+        splashAuthed.state,
+        const SplashNavigating(SplashNavigationTarget.home),
+      );
+      await splashAuthed.close();
+
+      // 4. Returning unauthenticated user -> Login
+      final splashUnauthed = SplashCubit(authRepository: AuthRepository());
+      await splashUnauthed.init(delay: Duration.zero);
+      expect(
+        splashUnauthed.state,
+        const SplashNavigating(SplashNavigationTarget.login),
+      );
+      await splashUnauthed.close();
+    });
   });
 
   group('Responsive UI Tests (Mobile & Web Desktop)', () {
@@ -479,6 +523,27 @@ void main() {
 
       expect(find.text('فحص ذكاء اصطناعي جديد'), findsOneWidget);
       expect(find.text('اختر ملفات'), findsOneWidget);
+      expect(find.text('التقاط صورة'), findsNothing);
+    });
+
+    testWidgets('LogInScreen pre-fills saved email from SharedPreferences',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        AppConstants.lastEmailKey: 'saved@mammo.care',
+      });
+
+      final unauthedCubit = AuthCubit(authRepository: AuthRepository());
+      await tester.pumpWidget(
+        _wrapTestApp(
+          authCubit: unauthedCubit,
+          reportsCubit: reportsCubit,
+          profileCubit: profileCubit,
+          child: const LogInScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('saved@mammo.care'), findsOneWidget);
+      await unauthedCubit.close();
     });
 
     testWidgets('MainShellScaffold shows WebTopNavBar on Web/Tablet and BottomBar on Mobile',
