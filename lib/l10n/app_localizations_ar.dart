@@ -389,7 +389,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'أضف صورة أشعة أو أكثر أو أي ملفات طبية بأي صيغة لتحليلها بالذكاء الاصطناعي.';
+      'ارفع صورتي الماموجرام (CC و MLO) لتحليل الذكاء الاصطناعي، ويمكنك إرفاق أي ملفات أو تقارير إضافية.';
 
   @override
   String get chooseFile => 'اختر ملفات';
@@ -397,6 +397,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chooseFileHint =>
       'أي صيغة (JPG, PNG, PDF, DICOM...) · حتى 50 ميجابايت للملف';
+
+  @override
+  String get ccViewTitle => 'صورة CC (زاوية رأسية)';
+
+  @override
+  String get ccViewHint => 'مطلوبة · اختر صورة الأشعة بزاوية CC';
+
+  @override
+  String get mloViewTitle => 'صورة MLO (زاوية مائلة)';
+
+  @override
+  String get mloViewHint => 'مطلوبة · اختر صورة الأشعة بزاوية MLO';
+
+  @override
+  String get additionalFilesTitle => 'ملفات طبية إضافية (اختياري)';
+
+  @override
+  String get addExtraFiles => 'إضافة ملفات أخرى (PDF، تقارير...)';
+
+  @override
+  String get bothViewsRequired => 'يرجى رفع صورتي CC و MLO معاً لبدء التحليل.';
+
+  @override
+  String get liveAiBanner =>
+      'متصل بـ API الذكاء الاصطناعي · POST /predict (CC + MLO)';
 
   @override
   String get uploadFile => 'تحليل وحفظ';

@@ -12,13 +12,65 @@ class ScanCubit extends Cubit<ScanState> {
 
   final AnalysisRepository _repository;
 
-  void addFiles(
+  void setCcFile(
+    PickedUploadFile file, {
+    required String fileTooLargeMessage,
+  }) {
+    if (file.size > AppConstants.maxUploadFileBytes) {
+      emit(
+        state.copyWith(
+          errorMessage: '$fileTooLargeMessage (${file.name})',
+          clearSubmitted: true,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        ccFile: file.copyWith(viewRole: 'cc'),
+        clearError: true,
+        clearSubmitted: true,
+      ),
+    );
+  }
+
+  void clearCcFile() {
+    emit(state.copyWith(clearCc: true, clearError: true));
+  }
+
+  void setMloFile(
+    PickedUploadFile file, {
+    required String fileTooLargeMessage,
+  }) {
+    if (file.size > AppConstants.maxUploadFileBytes) {
+      emit(
+        state.copyWith(
+          errorMessage: '$fileTooLargeMessage (${file.name})',
+          clearSubmitted: true,
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        mloFile: file.copyWith(viewRole: 'mlo'),
+        clearError: true,
+        clearSubmitted: true,
+      ),
+    );
+  }
+
+  void clearMloFile() {
+    emit(state.copyWith(clearMlo: true, clearError: true));
+  }
+
+  void addExtraFiles(
     List<PickedUploadFile> incoming, {
     required String fileTooLargeMessage,
   }) {
     if (incoming.isEmpty) return;
 
-    final updated = List<PickedUploadFile>.from(state.files);
+    final updated = List<PickedUploadFile>.from(state.extraFiles);
     String? validationError;
 
     for (final candidate in incoming) {
@@ -37,7 +89,7 @@ class ScanCubit extends Cubit<ScanState> {
 
     emit(
       state.copyWith(
-        files: updated,
+        extraFiles: updated,
         errorMessage: validationError,
         clearError: validationError == null,
         clearSubmitted: true,
@@ -45,13 +97,14 @@ class ScanCubit extends Cubit<ScanState> {
     );
   }
 
-  void removeFileAt(int index) {
-    if (index < 0 || index >= state.files.length) return;
-    final updated = List<PickedUploadFile>.from(state.files)..removeAt(index);
-    emit(state.copyWith(files: updated, clearError: true));
+  void removeExtraFileAt(int index) {
+    if (index < 0 || index >= state.extraFiles.length) return;
+    final updated = List<PickedUploadFile>.from(state.extraFiles)
+      ..removeAt(index);
+    emit(state.copyWith(extraFiles: updated, clearError: true));
   }
 
-  void clearFiles() {
+  void clearAll() {
     emit(const ScanState());
   }
 
@@ -71,7 +124,7 @@ class ScanCubit extends Cubit<ScanState> {
 
     try {
       final result = await _repository.submitAnalysis(
-        files: state.files,
+        files: state.allFiles,
         onStageChanged: (stage) {
           if (!isClosed) {
             emit(state.copyWith(stage: stage));
@@ -81,7 +134,6 @@ class ScanCubit extends Cubit<ScanState> {
 
       emit(
         ScanState(
-          files: const [],
           isSubmitting: false,
           submittedAnalysis: result,
         ),

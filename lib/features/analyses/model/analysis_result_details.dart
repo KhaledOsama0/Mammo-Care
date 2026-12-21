@@ -9,10 +9,11 @@ enum ResultRiskTone {
   failed,
 }
 
-/// Enriched presentation view parsed from the raw AI `result` JSONB payload.
+/// Enriched presentation view parsed from the AI `result` JSONB payload.
 ///
-/// Works seamlessly both when the AI backend returns only `{"result": "..."}`
-/// and when richer metadata (`confidence`, `birads`, `findings`, etc.) is present.
+/// Supports the live FastAPI contract (`predicted_birads`, `confidence`,
+/// `reason`, `insufficient_evidence`, `model`, `disclaimer`) as well as
+/// minimal `{"result": "..."}` or rich mock payloads.
 class AnalysisResultDetails extends Equatable {
   const AnalysisResultDetails({
     required this.rawLabel,
@@ -27,6 +28,9 @@ class AnalysisResultDetails extends Equatable {
     required this.recommendationsAr,
     this.biradsCategory,
     this.confidence,
+    this.confidenceLabelEn,
+    this.confidenceLabelAr,
+    this.apiDisclaimer,
     this.isMock = false,
   });
 
@@ -42,6 +46,9 @@ class AnalysisResultDetails extends Equatable {
   final List<String> recommendationsAr;
   final String? biradsCategory;
   final double? confidence;
+  final String? confidenceLabelEn;
+  final String? confidenceLabelAr;
+  final String? apiDisclaimer;
   final bool isMock;
 
   String label(bool isArabic) => isArabic ? labelAr : labelEn;
@@ -49,6 +56,13 @@ class AnalysisResultDetails extends Equatable {
   List<String> findings(bool isArabic) => isArabic ? findingsAr : findingsEn;
   List<String> recommendations(bool isArabic) =>
       isArabic ? recommendationsAr : recommendationsEn;
+
+  String? confidenceText(bool isArabic) {
+    if (isArabic && confidenceLabelAr != null) return confidenceLabelAr;
+    if (!isArabic && confidenceLabelEn != null) return confidenceLabelEn;
+    if (confidence != null) return '${(confidence! * 100).round()}%';
+    return null;
+  }
 
   bool get requiresFollowUp =>
       tone == ResultRiskTone.needsAttention || tone == ResultRiskTone.rejected;
@@ -60,6 +74,17 @@ class AnalysisResultDetails extends Equatable {
   }) {
     final map = json ?? const <String, dynamic>{};
     final isMock = map['is_mock'] == true;
+    final apiDisclaimer = _extractString(map, ['disclaimer']);
+    final apiReason = _extractString(
+      map,
+      ['reason', 'rejection_reason', 'message'],
+    );
+    final rawBirads = _extractBiradsNumber(
+      map['predicted_birads'] ?? map['birads'] ?? map['bi_rads'],
+    );
+    final formattedBirads = rawBirads != null ? 'BI-RADS $rawBirads' : null;
+    final conf = _extractConfidence(map['confidence'] ?? map['score']);
+    final insufficientEvidence = map['insufficient_evidence'] == true;
 
     if (status == AnalysisStatus.failed) {
       final msg = errorMessage?.trim().isNotEmpty == true
@@ -86,38 +111,76 @@ class AnalysisResultDetails extends Equatable {
         recommendationsAr: const [
           'تحقق من اتصال الإنترنت وأعد محاولة رفع الفحص.',
         ],
+        apiDisclaimer: apiDisclaimer,
         isMock: isMock,
       );
     }
 
-    if (status == AnalysisStatus.rejected) {
-      final reason = _extractString(
-            map,
-            ['rejection_reason', 'reason', 'message'],
-          ) ??
+    if (status == AnalysisStatus.rejected || insufficientEvidence) {
+      final reason = apiReason ??
           errorMessage ??
-          'The uploaded file was not recognized as a valid medical scan.';
+          'The uploaded images did not contain sufficient breast tissue or diagnostic detail.';
       return AnalysisResultDetails(
-        rawLabel: 'Rejected',
-        labelEn: 'File Needs Review',
-        labelAr: 'الملف غير مطابق للفحص',
+        rawLabel: 'Insufficient Evidence',
+        labelEn: insufficientEvidence
+            ? 'Insufficient Diagnostic Evidence'
+            : 'Scan Needs Review',
+        labelAr: insufficientEvidence
+            ? 'أدلة تشخيصية غير كافية'
+            : 'الصورة تحتاج مراجعة',
         tone: ResultRiskTone.rejected,
+        biradsCategory: formattedBirads,
+        confidence: conf.value,
+        confidenceLabelEn: conf.labelEn,
+        confidenceLabelAr: conf.labelAr,
         summaryEn: reason,
-        summaryAr: errorMessage?.trim().isNotEmpty == true
-            ? errorMessage!.trim()
-            : 'الملف المرفوع غير واضح أو لا يطابق صورة أشعة/تقرير فحص الثدي.',
-        findingsEn: const [
-          'Insufficient visual clarity or unsupported scan orientation detected.',
+        summaryAr: reason,
+        findingsEn: [
+          reason,
+          'Clear CC and MLO mammogram views are required for reliable evaluation.',
         ],
-        findingsAr: const [
-          'جودة الصورة غير كافية أو الملف لا يطابق معايير الفحص المطلوبة.',
+        findingsAr: [
+          reason,
+          'مطلوب صور ماموجرام واضحة بزاويتي CC و MLO للحصول على تقييم دقيق.',
         ],
         recommendationsEn: const [
-          'Upload a clearer mammogram scan (JPG/PNG/DICOM) or full PDF report.',
+          'Re-upload clear, properly exposed CC and MLO mammogram images.',
+          'Consult a radiologist if image quality remains unclear.',
         ],
         recommendationsAr: const [
-          'يرجى رفع صورة أشعة واضحة أو تقرير طبي كامل وإعادة المحاولة.',
+          'أعد رفع صور ماموجرام واضحة بزاويتي CC و MLO.',
+          'راجع أخصائي الأشعة إذا استمرت مشكلة وضوح الصورة.',
         ],
+        apiDisclaimer: apiDisclaimer,
+        isMock: isMock,
+      );
+    }
+
+    final customSummaryEn =
+        apiReason ?? _extractString(map, ['summary_en', 'summary']);
+    final customSummaryAr = _extractString(map, ['summary_ar']) ?? apiReason;
+    final customFindingsEn =
+        _extractStringList(map['findings_en'] ?? map['findings']);
+    final customFindingsAr = _extractStringList(map['findings_ar']);
+    final customRecsEn =
+        _extractStringList(map['recommendations_en'] ?? map['recommendations']);
+    final customRecsAr = _extractStringList(map['recommendations_ar']);
+
+    // Check BI-RADS from real API first, then fallback to text result labels
+    if (rawBirads != null) {
+      return _fromBirads(
+        birads: rawBirads,
+        formattedBirads: formattedBirads!,
+        confidence: conf.value,
+        confidenceLabelEn: conf.labelEn,
+        confidenceLabelAr: conf.labelAr,
+        summaryEn: customSummaryEn,
+        summaryAr: customSummaryAr,
+        findingsEn: customFindingsEn,
+        findingsAr: customFindingsAr,
+        recommendationsEn: customRecsEn,
+        recommendationsAr: customRecsAr,
+        apiDisclaimer: apiDisclaimer,
         isMock: isMock,
       );
     }
@@ -133,26 +196,23 @@ class AnalysisResultDetails extends Equatable {
         'Benign';
 
     final normalized = rawValue.toLowerCase();
-    final confidence = _extractConfidence(map['confidence'] ?? map['score']);
-    final customBirads = _extractString(map, ['birads', 'bi_rads', 'category']);
-    final customSummaryEn = _extractString(map, ['summary_en', 'summary']);
-    final customSummaryAr = _extractString(map, ['summary_ar']);
-    final customFindingsEn = _extractStringList(map['findings_en'] ?? map['findings']);
-    final customFindingsAr = _extractStringList(map['findings_ar']);
-    final customRecsEn =
-        _extractStringList(map['recommendations_en'] ?? map['recommendations']);
-    final customRecsAr = _extractStringList(map['recommendations_ar']);
 
-    if (_containsAny(normalized, ['malignant', 'suspicious', 'positive', 'high', 'cancer', 'abnormal'])) {
+    if (_containsAny(
+      normalized,
+      ['malignant', 'suspicious', 'positive', 'high', 'cancer', 'abnormal'],
+    )) {
       return AnalysisResultDetails(
         rawLabel: rawValue,
-        labelEn: rawValue == 'Suspicious Finding' ? 'Suspicious Finding' : rawValue,
+        labelEn:
+            rawValue == 'Suspicious Finding' ? 'Suspicious Finding' : rawValue,
         labelAr: normalized.contains('malignant')
             ? 'نتيجة تستدعي فحصاً عاجلاً'
             : 'نتيجة تستدعي المتابعة الطبية',
         tone: ResultRiskTone.needsAttention,
-        biradsCategory: customBirads ?? 'BI-RADS 4',
-        confidence: confidence ?? 0.89,
+        biradsCategory: formattedBirads ?? 'BI-RADS 4',
+        confidence: conf.value ?? 0.89,
+        confidenceLabelEn: conf.labelEn,
+        confidenceLabelAr: conf.labelAr,
         summaryEn: customSummaryEn ??
             'The AI screening model detected patterns that require prompt specialist evaluation and diagnostic follow-up.',
         summaryAr: customSummaryAr ??
@@ -179,6 +239,7 @@ class AnalysisResultDetails extends Equatable {
               'اصطحبي ملفات الأشعة الأصلية وتقاريرك السابقة أثناء الزيارة.',
               'هذا التقييم استرشادي ولا يُعد تشخيصاً طبياً نهائياً.',
             ],
+        apiDisclaimer: apiDisclaimer,
         isMock: isMock,
       );
     }
@@ -189,8 +250,10 @@ class AnalysisResultDetails extends Equatable {
         labelEn: 'Normal · No Abnormalities',
         labelAr: 'نتيجة طبيعية · لا توجد مؤشرات مقلقة',
         tone: ResultRiskTone.normal,
-        biradsCategory: customBirads ?? 'BI-RADS 1',
-        confidence: confidence ?? 0.96,
+        biradsCategory: formattedBirads ?? 'BI-RADS 1',
+        confidence: conf.value ?? 0.96,
+        confidenceLabelEn: conf.labelEn,
+        confidenceLabelAr: conf.labelAr,
         summaryEn: customSummaryEn ??
             'No suspicious masses or abnormal calcifications were detected in the analyzed screening files.',
         summaryAr: customSummaryAr ??
@@ -215,11 +278,11 @@ class AnalysisResultDetails extends Equatable {
               'استمري في جدول الفحص الدوري السنوي حسب توجيهات طبيبك.',
               'شاركي هذا التقرير مع طبيبك في المتابعة الدورية المعتادة.',
             ],
+        apiDisclaimer: apiDisclaimer,
         isMock: isMock,
       );
     }
 
-    // Default / Benign / Low concern
     return AnalysisResultDetails(
       rawLabel: rawValue,
       labelEn: normalized.contains('benign') ? 'Benign · Low Concern' : rawValue,
@@ -227,8 +290,10 @@ class AnalysisResultDetails extends Equatable {
           ? 'تغيرات حميدة · خطورة منخفضة'
           : rawValue,
       tone: ResultRiskTone.lowConcern,
-      biradsCategory: customBirads ?? 'BI-RADS 2',
-      confidence: confidence ?? 0.93,
+      biradsCategory: formattedBirads ?? 'BI-RADS 2',
+      confidence: conf.value ?? 0.93,
+      confidenceLabelEn: conf.labelEn,
+      confidenceLabelAr: conf.labelAr,
       summaryEn: customSummaryEn ??
           'Findings appear consistent with benign tissue characteristics and low clinical concern.',
       summaryAr: customSummaryAr ??
@@ -253,6 +318,156 @@ class AnalysisResultDetails extends Equatable {
             'اعرضي النتيجة على طبيبك في موعد المتابعة القادم لتأكيد الخطة الروتينية.',
             'احتفظي بهذا التقرير في سجلك للمقارنة مع الفحوصات المستقبلية.',
           ],
+      apiDisclaimer: apiDisclaimer,
+      isMock: isMock,
+    );
+  }
+
+  static AnalysisResultDetails _fromBirads({
+    required String birads,
+    required String formattedBirads,
+    required double? confidence,
+    required String? confidenceLabelEn,
+    required String? confidenceLabelAr,
+    required String? summaryEn,
+    required String? summaryAr,
+    required List<String>? findingsEn,
+    required List<String>? findingsAr,
+    required List<String>? recommendationsEn,
+    required List<String>? recommendationsAr,
+    required String? apiDisclaimer,
+    required bool isMock,
+  }) {
+    if (birads == '1') {
+      return AnalysisResultDetails(
+        rawLabel: formattedBirads,
+        labelEn: 'Normal · $formattedBirads',
+        labelAr: 'نتيجة طبيعية · $formattedBirads',
+        tone: ResultRiskTone.normal,
+        biradsCategory: formattedBirads,
+        confidence: confidence,
+        confidenceLabelEn: confidenceLabelEn,
+        confidenceLabelAr: confidenceLabelAr,
+        summaryEn: summaryEn ??
+            'Negative screening result with no suspicious abnormalities detected.',
+        summaryAr: summaryAr ??
+            'نتيجة فحص سلبية وطبيعية دون أي مؤشرات مشتبه بها.',
+        findingsEn: findingsEn ??
+            [
+              if (summaryEn != null) summaryEn,
+              'BI-RADS Category 1 indicates normal symmetrical breast tissue.',
+            ],
+        findingsAr: findingsAr ??
+            [
+              if (summaryAr != null) summaryAr,
+              'تصنيف BI-RADS 1 يشير إلى نسيج طبيعي ومتماثل.',
+            ],
+        recommendationsEn: recommendationsEn ??
+            const [
+              'Continue your routine annual screening schedule.',
+              'Share this report with your physician during your regular visit.',
+            ],
+        recommendationsAr: recommendationsAr ??
+            const [
+              'استمري في الفحص الدوري السنوي حسب توجيهات طبيبك.',
+              'شاركي هذا التقرير مع طبيبك في المتابعة المعتادة.',
+            ],
+        apiDisclaimer: apiDisclaimer,
+        isMock: isMock,
+      );
+    }
+
+    if (birads == '2' || birads == '3') {
+      final isCat3 = birads == '3';
+      return AnalysisResultDetails(
+        rawLabel: formattedBirads,
+        labelEn: isCat3
+            ? 'Probably Benign · $formattedBirads'
+            : 'Benign · $formattedBirads',
+        labelAr: isCat3
+            ? 'حميد غالباً (يحتاج متابعة) · $formattedBirads'
+            : 'تغيرات حميدة · $formattedBirads',
+        tone: ResultRiskTone.lowConcern,
+        biradsCategory: formattedBirads,
+        confidence: confidence,
+        confidenceLabelEn: confidenceLabelEn,
+        confidenceLabelAr: confidenceLabelAr,
+        summaryEn: summaryEn ??
+            (isCat3
+                ? 'Findings appear probably benign; short-interval follow-up imaging is recommended.'
+                : 'Findings appear consistent with benign features and low clinical concern.'),
+        summaryAr: summaryAr ??
+            (isCat3
+                ? 'المؤشرات تميل للطبيعة الحميدة مع التوصية بمتابعة دورية قريبة للتأكد.'
+                : 'تشير النتائج إلى تغيرات حميدة ذات خطورة منخفضة.'),
+        findingsEn: findingsEn ??
+            [
+              if (summaryEn != null) summaryEn,
+              'Assessed as $formattedBirads based on CC and MLO views.',
+            ],
+        findingsAr: findingsAr ??
+            [
+              if (summaryAr != null) summaryAr,
+              'تم التقييم كـ $formattedBirads بناءً على صورتي CC و MLO.',
+            ],
+        recommendationsEn: recommendationsEn ??
+            [
+              isCat3
+                  ? 'Schedule a short-interval follow-up scan (typically 6 months) with your doctor.'
+                  : 'Discuss these benign findings at your next routine appointment.',
+              'Keep this report saved for longitudinal comparison.',
+            ],
+        recommendationsAr: recommendationsAr ??
+            [
+              isCat3
+                  ? 'حددي موعد متابعة قريب مع طبيبك (غالباً خلال 6 أشهر) للاطمئنان.'
+                  : 'ناقشي هذه النتائج الحميدة مع طبيبك في موعد المتابعة الروتيني.',
+              'احتفظي بهذا التقرير في سجلك للمقارنة المستقبلية.',
+            ],
+        apiDisclaimer: apiDisclaimer,
+        isMock: isMock,
+      );
+    }
+
+    // BI-RADS 0, 4, 5, 6 -> Needs specialist attention
+    return AnalysisResultDetails(
+      rawLabel: formattedBirads,
+      labelEn: birads == '0'
+          ? 'Incomplete · Additional Imaging Needed'
+          : 'Needs Clinical Evaluation · $formattedBirads',
+      labelAr: birads == '0'
+          ? 'تقييم غير مكتمل · يحتاج أشعة إضافية'
+          : 'يحتاج تقييماً طبياً عاجلاً · $formattedBirads',
+      tone: ResultRiskTone.needsAttention,
+      biradsCategory: formattedBirads,
+      confidence: confidence,
+      confidenceLabelEn: confidenceLabelEn,
+      confidenceLabelAr: confidenceLabelAr,
+      summaryEn: summaryEn ??
+          'The AI screening model detected findings requiring specialist evaluation and diagnostic workup.',
+      summaryAr: summaryAr ??
+          'رصد نموذج الذكاء الاصطناعي مؤشرات تتطلب مراجعة طبيب متخصص وإجراء فحوصات تأكيدية.',
+      findingsEn: findingsEn ??
+          [
+            if (summaryEn != null) summaryEn,
+            'Assessed as $formattedBirads requiring clinical correlation.',
+          ],
+      findingsAr: findingsAr ??
+          [
+            if (summaryAr != null) summaryAr,
+            'تم التصنيف كـ $formattedBirads مما يستوجب العرض على طبيب متخصص.',
+          ],
+      recommendationsEn: recommendationsEn ??
+          const [
+            'Schedule a consultation with a breast specialist or radiologist promptly.',
+            'Bring the original CC and MLO scan files to your appointment.',
+          ],
+      recommendationsAr: recommendationsAr ??
+          const [
+            'احجزي استشارة مع طبيب متخصص أو أخصائي أشعة في أقرب وقت.',
+            'اصطحبي صور الأشعة الأصلية (CC و MLO) معك أثناء الكشف.',
+          ],
+      apiDisclaimer: apiDisclaimer,
       isMock: isMock,
     );
   }
@@ -270,20 +485,42 @@ class AnalysisResultDetails extends Equatable {
     return null;
   }
 
-  static double? _extractConfidence(dynamic value) {
-    if (value is num) {
-      final v = value.toDouble();
-      return v > 1.0 ? (v / 100.0).clamp(0.0, 1.0) : v.clamp(0.0, 1.0);
+  static String? _extractBiradsNumber(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    final match = RegExp(r'([0-6])').firstMatch(text);
+    return match?.group(1);
+  }
+
+  static ({double? value, String? labelEn, String? labelAr}) _extractConfidence(
+    dynamic raw,
+  ) {
+    if (raw is num) {
+      final v = raw.toDouble();
+      final norm = v > 1.0 ? (v / 100.0).clamp(0.0, 1.0) : v.clamp(0.0, 1.0);
+      return (value: norm, labelEn: null, labelAr: null);
     }
-    if (value is String) {
-      final parsed = double.tryParse(value.replaceAll('%', '').trim());
+    if (raw is String) {
+      final trimmed = raw.trim().toLowerCase();
+      if (trimmed == 'high') {
+        return (value: 0.90, labelEn: 'High', labelAr: 'عالية');
+      }
+      if (trimmed == 'medium' || trimmed == 'moderate') {
+        return (value: 0.65, labelEn: 'Medium', labelAr: 'متوسطة');
+      }
+      if (trimmed == 'low') {
+        return (value: 0.35, labelEn: 'Low', labelAr: 'منخفضة');
+      }
+      final parsed = double.tryParse(trimmed.replaceAll('%', '').trim());
       if (parsed != null) {
-        return parsed > 1.0
+        final norm = parsed > 1.0
             ? (parsed / 100.0).clamp(0.0, 1.0)
             : parsed.clamp(0.0, 1.0);
+        return (value: norm, labelEn: null, labelAr: null);
       }
     }
-    return null;
+    return (value: null, labelEn: null, labelAr: null);
   }
 
   static List<String>? _extractStringList(dynamic value) {
@@ -305,6 +542,9 @@ class AnalysisResultDetails extends Equatable {
         tone,
         biradsCategory,
         confidence,
+        confidenceLabelEn,
+        confidenceLabelAr,
+        apiDisclaimer,
         summaryEn,
         summaryAr,
         findingsEn,

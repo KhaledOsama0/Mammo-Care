@@ -69,7 +69,11 @@ class AnalysisRepository {
       for (final file in files) {
         final fileId = _uuid.v4();
         final safeName = _sanitizeStorageFileName(file.name);
-        final storagePath = '$userId/$analysisId/${fileId}_$safeName';
+        final rolePrefix =
+            (file.viewRole != null && file.viewRole!.isNotEmpty)
+                ? '${file.viewRole}_'
+                : '';
+        final storagePath = '$userId/$analysisId/${fileId}_$rolePrefix$safeName';
 
         await client.storage.from(AppConstants.medicalFilesBucket).uploadBinary(
               storagePath,

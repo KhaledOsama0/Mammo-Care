@@ -1,14 +1,18 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mammo_care/core/constants/app_constants.dart';
 import 'package:mammo_care/core/localization/locale_cubit.dart';
 import 'package:mammo_care/core/router/app_router.dart';
 import 'package:mammo_care/core/router/app_routes.dart';
 import 'package:mammo_care/core/theme/app_theme.dart';
 import 'package:mammo_care/core/theme/theme_cubit.dart';
+import 'package:mammo_care/features/analyses/service/http_ai_analysis_service.dart';
 import 'package:mammo_care/features/auth/presentation/screens/login_screen.dart';
 import 'package:mammo_care/features/onboarding/view_model/onboarding_cubit.dart';
 import 'package:mammo_care/features/splash/view_model/splash_cubit.dart';
@@ -262,29 +266,120 @@ void main() {
       expect(model.files.first.formattedSize, '1.0 MB');
       expect(model.details.tone, ResultRiskTone.normal);
     });
+
+    test('HttpAiAnalysisService sends cc_image & mlo_image and parses live FastAPI response',
+        () async {
+      late http.BaseRequest capturedRequest;
+      late String capturedBody;
+
+      final mockClient = MockClient.streaming((request, bodyStream) async {
+        capturedRequest = request;
+        capturedBody = await bodyStream.bytesToString();
+        final payload = jsonEncode({
+          'success': true,
+          'predicted_birads': '1',
+          'confidence': 'high',
+          'reason': 'Blank test images contain insufficient diagnostic tissue.',
+          'insufficient_evidence': true,
+          'model': 'gemini-3.1-flash-lite',
+          'disclaimer': 'Research output only. Not a clinical diagnosis.',
+        });
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(payload)),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final service = HttpAiAnalysisService(
+        baseUrl: 'https://twiddling-frying-penalize.ngrok-free.dev',
+        httpClient: mockClient,
+      );
+
+      final res = await service.analyzeFiles([
+        _sampleFile('cc_view.png').copyWith(viewRole: 'cc'),
+        _sampleFile('mlo_view.png').copyWith(viewRole: 'mlo'),
+      ]);
+
+      expect(capturedRequest.method, 'POST');
+      expect(
+        capturedRequest.url.toString(),
+        'https://twiddling-frying-penalize.ngrok-free.dev/predict',
+      );
+      expect(capturedRequest.headers['ngrok-skip-browser-warning'], 'true');
+      expect(capturedBody, contains('name="cc_image"'));
+      expect(capturedBody, contains('name="mlo_image"'));
+      expect(res.status, AnalysisStatus.rejected);
+      expect(res.aiModelVersion, 'gemini-3.1-flash-lite');
+
+      final parsedDetails = AnalysisResultDetails.fromJson(
+        res.result,
+        status: res.status,
+        errorMessage: res.errorMessage,
+      );
+      expect(parsedDetails.biradsCategory, 'BI-RADS 1');
+      expect(parsedDetails.confidenceText(false), 'High');
+      expect(parsedDetails.confidenceText(true), 'عالية');
+      expect(parsedDetails.tone, ResultRiskTone.rejected);
+
+      // Verify BI-RADS 2 & 4 mapping when insufficient_evidence is false
+      final cat2 = AnalysisResultDetails.fromJson(const {
+        'success': true,
+        'predicted_birads': '2',
+        'confidence': 'medium',
+        'reason': 'Benign calcifications noted.',
+        'insufficient_evidence': false,
+      });
+      expect(cat2.tone, ResultRiskTone.lowConcern);
+      expect(cat2.confidenceText(false), 'Medium');
+
+      final cat4 = AnalysisResultDetails.fromJson(const {
+        'success': true,
+        'predicted_birads': '4',
+        'confidence': 'high',
+        'reason': 'Focal lesion requires biopsy evaluation.',
+        'insufficient_evidence': false,
+      });
+      expect(cat4.tone, ResultRiskTone.needsAttention);
+      expect(cat4.requiresFollowUp, isTrue);
+    });
   });
 
   group('ScanCubit, ReportsCubit & ProfileCubit Logic Tests', () {
-    test('ScanCubit enforces 50 MB limit and submits multiple files', () async {
+    test('ScanCubit requires CC + MLO, enforces 50 MB limit, and submits all files',
+        () async {
       final repo = _FakeAnalysisRepository();
       final cubit = ScanCubit(repository: repo);
 
-      cubit.addFiles(
-        [
-          _sampleFile('huge_scan.dcm', size: 60 * 1024 * 1024),
-          _sampleFile('view1.jpg'),
-          _sampleFile('lab_report.pdf'),
-        ],
+      cubit.setCcFile(
+        _sampleFile('huge_cc.png', size: 60 * 1024 * 1024),
         fileTooLargeMessage: 'File too large',
       );
-
-      expect(cubit.state.files.length, 2);
+      expect(cubit.state.ccFile, isNull);
       expect(cubit.state.errorMessage, contains('File too large'));
+
+      cubit.setCcFile(
+        _sampleFile('cc_view.jpg'),
+        fileTooLargeMessage: 'File too large',
+      );
+      expect(cubit.state.canSubmit, isFalse);
+
+      cubit.setMloFile(
+        _sampleFile('mlo_view.jpg'),
+        fileTooLargeMessage: 'File too large',
+      );
+      expect(cubit.state.canSubmit, isTrue);
+
+      cubit.addExtraFiles(
+        [_sampleFile('lab_report.pdf')],
+        fileTooLargeMessage: 'File too large',
+      );
+      expect(cubit.state.allFiles.length, 3);
 
       final result = await cubit.submitAnalysis(genericErrorMessage: 'Failed');
       expect(result, isNotNull);
-      expect(result!.files.length, 2);
-      expect(cubit.state.files, isEmpty);
+      expect(result!.files.length, 3);
+      expect(cubit.state.allFiles, isEmpty);
       await cubit.close();
     });
 
@@ -522,7 +617,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('فحص ذكاء اصطناعي جديد'), findsOneWidget);
-      expect(find.text('اختر ملفات'), findsOneWidget);
+      expect(find.text('صورة CC (زاوية رأسية)'), findsNWidgets(2));
+      expect(find.text('صورة MLO (زاوية مائلة)'), findsNWidgets(2));
       expect(find.text('التقاط صورة'), findsNothing);
     });
 

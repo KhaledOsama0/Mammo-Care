@@ -265,6 +265,23 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
                         style: styles.badgeText.copyWith(color: colors.primary),
                       ),
                     ),
+                  if (analysis.aiModelVersion != null &&
+                      analysis.aiModelVersion!.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        analysis.aiModelVersion!,
+                        style: styles.badgeText
+                            .copyWith(color: colors.textSecondary),
+                      ),
+                    ),
                   if (details.isMock)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -300,7 +317,7 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
                           .copyWith(color: colors.textSecondary),
                     ),
                     Text(
-                      '${(details.confidence! * 100).round()}%',
+                      details.confidenceText(isArabic) ?? '',
                       style: styles.labelLarge.copyWith(color: colors.primary),
                     ),
                   ],
@@ -513,7 +530,9 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
-            l10n.disclaimer,
+            details.apiDisclaimer != null && !isArabic
+                ? details.apiDisclaimer!
+                : l10n.disclaimer,
             style: styles.caption.copyWith(color: colors.textSecondary),
           ),
         ),

@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Add one or more scans or medical files in any format for our AI screening assistant.'**
+  /// **'Upload both mammogram views (CC & MLO) for AI prediction, plus any extra medical reports.'**
   String get uploadSubtitle;
 
   /// No description provided for @chooseFile.
@@ -841,6 +841,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any format (JPG, PNG, PDF, DICOM...) · up to 50 MB each'**
   String get chooseFileHint;
+
+  /// No description provided for @ccViewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CC View (Cranio-Caudal)'**
+  String get ccViewTitle;
+
+  /// No description provided for @ccViewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Required · Upload CC mammogram image'**
+  String get ccViewHint;
+
+  /// No description provided for @mloViewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MLO View (Medio-Lateral Oblique)'**
+  String get mloViewTitle;
+
+  /// No description provided for @mloViewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Required · Upload MLO mammogram image'**
+  String get mloViewHint;
+
+  /// No description provided for @additionalFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Medical Files (Optional)'**
+  String get additionalFilesTitle;
+
+  /// No description provided for @addExtraFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add extra files (PDF, reports...)'**
+  String get addExtraFiles;
+
+  /// No description provided for @bothViewsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload both CC and MLO views to start analysis.'**
+  String get bothViewsRequired;
+
+  /// No description provided for @liveAiBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Live AI API Connected · POST /predict (CC + MLO)'**
+  String get liveAiBanner;
 
   /// No description provided for @uploadFile.
   ///

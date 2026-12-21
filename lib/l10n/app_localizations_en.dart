@@ -388,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'Add one or more scans or medical files in any format for our AI screening assistant.';
+      'Upload both mammogram views (CC & MLO) for AI prediction, plus any extra medical reports.';
 
   @override
   String get chooseFile => 'Choose files';
@@ -396,6 +396,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chooseFileHint =>
       'Any format (JPG, PNG, PDF, DICOM...) · up to 50 MB each';
+
+  @override
+  String get ccViewTitle => 'CC View (Cranio-Caudal)';
+
+  @override
+  String get ccViewHint => 'Required · Upload CC mammogram image';
+
+  @override
+  String get mloViewTitle => 'MLO View (Medio-Lateral Oblique)';
+
+  @override
+  String get mloViewHint => 'Required · Upload MLO mammogram image';
+
+  @override
+  String get additionalFilesTitle => 'Additional Medical Files (Optional)';
+
+  @override
+  String get addExtraFiles => 'Add extra files (PDF, reports...)';
+
+  @override
+  String get bothViewsRequired =>
+      'Please upload both CC and MLO views to start analysis.';
+
+  @override
+  String get liveAiBanner => 'Live AI API Connected · POST /predict (CC + MLO)';
 
   @override
   String get uploadFile => 'Analyze & Save';

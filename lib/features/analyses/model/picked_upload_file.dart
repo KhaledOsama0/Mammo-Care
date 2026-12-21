@@ -43,6 +43,7 @@ class PickedUploadFile extends Equatable {
     required this.size,
     this.extension,
     this.mimeType,
+    this.viewRole,
   });
 
   final String name;
@@ -50,6 +51,9 @@ class PickedUploadFile extends Equatable {
   final int size;
   final String? extension;
   final String? mimeType;
+
+  /// Optional view tag (`'cc'`, `'mlo'`, or `null` for extra attachments).
+  final String? viewRole;
 
   bool get isImage => isImageFile(mimeType: mimeType, extension: extension);
 
@@ -75,8 +79,22 @@ class PickedUploadFile extends Equatable {
     return '';
   }
 
+  PickedUploadFile copyWith({String? viewRole}) {
+    return PickedUploadFile(
+      name: name,
+      bytes: bytes,
+      size: size,
+      extension: extension,
+      mimeType: mimeType,
+      viewRole: viewRole ?? this.viewRole,
+    );
+  }
+
   /// Reads bytes safely on both Flutter Web and native Mobile/Desktop.
-  static Future<PickedUploadFile> fromPlatformFile(PlatformFile file) async {
+  static Future<PickedUploadFile> fromPlatformFile(
+    PlatformFile file, {
+    String? viewRole,
+  }) async {
     final bytes = await file.readAsBytes();
     final size = file.lengthSync() ?? bytes.length;
     final ext = file.extension?.trim().toLowerCase();
@@ -93,9 +111,10 @@ class PickedUploadFile extends Equatable {
       size: size,
       extension: ext,
       mimeType: detectedMime,
+      viewRole: viewRole,
     );
   }
 
   @override
-  List<Object?> get props => [name, size, extension, mimeType];
+  List<Object?> get props => [name, size, extension, mimeType, viewRole];
 }

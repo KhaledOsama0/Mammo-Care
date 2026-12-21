@@ -42,25 +42,43 @@ class _UploadDocumentView extends StatelessWidget {
 
   final bool showBack;
 
-  Future<void> _pickAnyFiles(BuildContext context) async {
+  Future<void> _pickSingleView(
+    BuildContext context, {
+    required bool isCc,
+  }) async {
     final l10n = context.l10n;
     final cubit = context.read<ScanCubit>();
 
-    final picked = await FilePicker.pickFiles(
-      type: FileType.any,
+    final picked = await FilePicker.pickFile(type: FileType.image);
+    if (picked == null || !context.mounted) return;
+
+    final converted = await PickedUploadFile.fromPlatformFile(
+      picked,
+      viewRole: isCc ? 'cc' : 'mlo',
     );
+    if (!context.mounted) return;
+
+    if (isCc) {
+      cubit.setCcFile(converted, fileTooLargeMessage: l10n.fileTooLarge);
+    } else {
+      cubit.setMloFile(converted, fileTooLargeMessage: l10n.fileTooLarge);
+    }
+  }
+
+  Future<void> _pickExtraFiles(BuildContext context) async {
+    final l10n = context.l10n;
+    final cubit = context.read<ScanCubit>();
+
+    final picked = await FilePicker.pickFiles(type: FileType.any);
     if (picked.isEmpty || !context.mounted) return;
 
     final converted = <PickedUploadFile>[];
     for (final file in picked) {
       converted.add(await PickedUploadFile.fromPlatformFile(file));
     }
-
     if (!context.mounted) return;
-    cubit.addFiles(
-      converted,
-      fileTooLargeMessage: l10n.fileTooLarge,
-    );
+
+    cubit.addExtraFiles(converted, fileTooLargeMessage: l10n.fileTooLarge);
   }
 
   String _stageText(BuildContext context, AnalysisSubmissionStage? stage) {
@@ -96,16 +114,35 @@ class _UploadDocumentView extends StatelessWidget {
     final colors = AppColors.of(context);
     final styles = AppTextStyles.of(context);
     final l10n = context.l10n;
-    final isMockAi = AppConstants.aiApiBaseUrl.trim().isEmpty;
+    final isMockAi =
+        AppConstants.useMockAi || AppConstants.aiApiBaseUrl.trim().isEmpty;
     final hasTopNav = MainShellScope.hasTopNav(context);
+    final isWide = context.screenWidth >= 680;
 
     return AppScaffold(
       showBack: showBack,
       showAppBar: !hasTopNav,
       backgroundColor: hasTopNav ? colors.surfaceVariant : null,
-      maxWidth: 680,
+      maxWidth: isWide ? 820 : 640,
       child: BlocBuilder<ScanCubit, ScanState>(
         builder: (context, state) {
+          final ccSlot = _ViewSlotSection(
+            title: l10n.ccViewTitle,
+            hint: l10n.ccViewHint,
+            file: state.ccFile,
+            enabled: !state.isSubmitting,
+            onPick: () => _pickSingleView(context, isCc: true),
+            onRemove: () => context.read<ScanCubit>().clearCcFile(),
+          );
+          final mloSlot = _ViewSlotSection(
+            title: l10n.mloViewTitle,
+            hint: l10n.mloViewHint,
+            file: state.mloFile,
+            enabled: !state.isSubmitting,
+            onPick: () => _pickSingleView(context, isCc: false),
+            onRemove: () => context.read<ScanCubit>().clearMloFile(),
+          );
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -122,79 +159,103 @@ class _UploadDocumentView extends StatelessWidget {
                 l10n.uploadSubtitle,
                 style: styles.bodyMedium.copyWith(color: colors.textSecondary),
               ),
-              if (isMockAi) ...[
-                const SizedBox(height: 14),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.science_outlined,
-                        size: 18,
-                        color: colors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.mockModeBanner,
-                          style: styles.caption.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: isMockAi ? colors.surfaceVariant : colors.badgeNormal,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isMockAi
+                        ? colors.border
+                        : colors.badgeNormalText.withValues(alpha: 0.3),
                   ),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    Icon(
+                      isMockAi
+                          ? Icons.science_outlined
+                          : Icons.cloud_done_outlined,
+                      size: 18,
+                      color: isMockAi ? colors.primary : colors.badgeNormalText,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isMockAi ? l10n.mockModeBanner : l10n.liveAiBanner,
+                        style: styles.caption.copyWith(
+                          color: isMockAi
+                              ? colors.primary
+                              : colors.badgeNormalText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 20),
-              if (state.files.isEmpty)
-                DropZone(
-                  label: l10n.chooseFile,
-                  hint: l10n.chooseFileHint,
-                  onTap: () => _pickAnyFiles(context),
+
+              if (isWide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: ccSlot),
+                    const SizedBox(width: 14),
+                    Expanded(child: mloSlot),
+                  ],
                 )
               else ...[
+                ccSlot,
+                const SizedBox(height: 16),
+                mloSlot,
+              ],
+
+              const SizedBox(height: 20),
+              Text(
+                l10n.additionalFilesTitle,
+                style: styles.labelLarge.copyWith(color: colors.textPrimary),
+              ),
+              const SizedBox(height: 8),
+              if (state.extraFiles.isNotEmpty) ...[
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: state.files.length,
+                  itemCount: state.extraFiles.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     return PickedFileCard(
-                      file: state.files[index],
+                      file: state.extraFiles[index],
                       enabled: !state.isSubmitting,
                       onRemove: () =>
-                          context.read<ScanCubit>().removeFileAt(index),
+                          context.read<ScanCubit>().removeExtraFileAt(index),
                     );
                   },
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed:
-                      state.isSubmitting ? null : () => _pickAnyFiles(context),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.chooseDifferentFile),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 42),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
+                const SizedBox(height: 10),
+              ],
+              OutlinedButton.icon(
+                onPressed: state.isSubmitting
+                    ? null
+                    : () => _pickExtraFiles(context),
+                icon: const Icon(Icons.attach_file_rounded, size: 18),
+                label: Text(l10n.addExtraFiles),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
                   ),
                 ),
-              ],
+              ),
+
               if (state.errorMessage != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -246,11 +307,19 @@ class _UploadDocumentView extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 18),
+              if (!state.canSubmit && !state.isSubmitting)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    l10n.bothViewsRequired,
+                    style: styles.caption.copyWith(color: colors.textSecondary),
+                  ),
+                ),
               Text(
                 l10n.disclaimer,
                 style: styles.caption.copyWith(color: colors.textHint),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               CustomElevatedButton(
                 label: l10n.uploadFile,
                 buttonClr: colors.primary,
@@ -263,6 +332,53 @@ class _UploadDocumentView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _ViewSlotSection extends StatelessWidget {
+  const _ViewSlotSection({
+    required this.title,
+    required this.hint,
+    required this.file,
+    required this.enabled,
+    required this.onPick,
+    required this.onRemove,
+  });
+
+  final String title;
+  final String hint;
+  final PickedUploadFile? file;
+  final bool enabled;
+  final VoidCallback onPick;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final styles = AppTextStyles.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: styles.labelLarge.copyWith(color: colors.textPrimary),
+        ),
+        const SizedBox(height: 8),
+        if (file == null)
+          DropZone(
+            label: title,
+            hint: hint,
+            onTap: enabled ? onPick : () {},
+          )
+        else
+          PickedFileCard(
+            file: file!,
+            enabled: enabled,
+            onRemove: onRemove,
+          ),
+      ],
     );
   }
 }

@@ -5,23 +5,37 @@ import '../repository/analysis_repository.dart';
 
 class ScanState extends Equatable {
   const ScanState({
-    this.files = const [],
+    this.ccFile,
+    this.mloFile,
+    this.extraFiles = const [],
     this.isSubmitting = false,
     this.stage,
     this.errorMessage,
     this.submittedAnalysis,
   });
 
-  final List<PickedUploadFile> files;
+  final PickedUploadFile? ccFile;
+  final PickedUploadFile? mloFile;
+  final List<PickedUploadFile> extraFiles;
   final bool isSubmitting;
   final AnalysisSubmissionStage? stage;
   final String? errorMessage;
   final AnalysisModel? submittedAnalysis;
 
-  bool get canSubmit => files.isNotEmpty && !isSubmitting;
+  List<PickedUploadFile> get allFiles => [
+        if (ccFile != null) ccFile!,
+        if (mloFile != null) mloFile!,
+        ...extraFiles,
+      ];
+
+  bool get canSubmit => ccFile != null && mloFile != null && !isSubmitting;
 
   ScanState copyWith({
-    List<PickedUploadFile>? files,
+    PickedUploadFile? ccFile,
+    bool clearCc = false,
+    PickedUploadFile? mloFile,
+    bool clearMlo = false,
+    List<PickedUploadFile>? extraFiles,
     bool? isSubmitting,
     AnalysisSubmissionStage? stage,
     bool clearStage = false,
@@ -31,7 +45,9 @@ class ScanState extends Equatable {
     bool clearSubmitted = false,
   }) {
     return ScanState(
-      files: files ?? this.files,
+      ccFile: clearCc ? null : (ccFile ?? this.ccFile),
+      mloFile: clearMlo ? null : (mloFile ?? this.mloFile),
+      extraFiles: extraFiles ?? this.extraFiles,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       stage: clearStage ? null : (stage ?? this.stage),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -43,7 +59,9 @@ class ScanState extends Equatable {
 
   @override
   List<Object?> get props => [
-        files,
+        ccFile,
+        mloFile,
+        extraFiles,
         isSubmitting,
         stage,
         errorMessage,

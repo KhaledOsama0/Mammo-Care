@@ -15,14 +15,18 @@ abstract class AppConstants {
   static const int maxUploadFileBytes = 50 * 1024 * 1024;
   static const int signedUrlExpirySeconds = 3600;
 
-  // AI Integration (leave AI_API_URL empty to run MockAiAnalysisService)
+  // AI Integration
   static const String aiApiBaseUrl = String.fromEnvironment(
     'AI_API_URL',
-    defaultValue: '',
+    defaultValue: 'https://twiddling-frying-penalize.ngrok-free.dev',
   );
   static const String aiPredictEndpoint = String.fromEnvironment(
     'AI_PREDICT_ENDPOINT',
     defaultValue: '/predict',
+  );
+  static const bool useMockAi = bool.fromEnvironment(
+    'USE_MOCK_AI',
+    defaultValue: false,
   );
 
   // Shared Preferences Keys
