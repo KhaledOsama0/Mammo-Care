@@ -932,11 +932,11 @@ abstract class AppLocalizations {
   /// **'Saving report to your account...'**
   String get savingResult;
 
-  /// No description provided for @mockModeBanner.
+  /// No description provided for @aiApiNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'Demo AI Mode · Results are simulated and saved to your Supabase backend'**
-  String get mockModeBanner;
+  /// **'AI API URL is missing. Add AI_API_URL in .env.json.'**
+  String get aiApiNotConfigured;
 
   /// No description provided for @analysisResultTitle.
   ///
@@ -1075,12 +1075,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan'**
   String get navScan;
-
-  /// No description provided for @demoAiBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo AI'**
-  String get demoAiBadge;
 
   /// No description provided for @signOutConfirmPrompt.
   ///

@@ -1,18 +1,17 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:mammo_care/core/constants/app_constants.dart';
 import 'package:mammo_care/core/localization/locale_cubit.dart';
 import 'package:mammo_care/core/router/app_router.dart';
 import 'package:mammo_care/core/router/app_routes.dart';
 import 'package:mammo_care/core/theme/app_theme.dart';
 import 'package:mammo_care/core/theme/theme_cubit.dart';
-import 'package:mammo_care/features/analyses/service/http_ai_analysis_service.dart';
+import 'package:mammo_care/features/analyses/service/dio_ai_analysis_service.dart';
 import 'package:mammo_care/features/auth/presentation/screens/login_screen.dart';
 import 'package:mammo_care/features/onboarding/view_model/onboarding_cubit.dart';
 import 'package:mammo_care/features/splash/view_model/splash_cubit.dart';
@@ -25,7 +24,6 @@ import 'package:mammo_care/features/analyses/model/picked_upload_file.dart';
 import 'package:mammo_care/features/analyses/presentation/screens/analysis_result_screen.dart';
 import 'package:mammo_care/features/analyses/presentation/screens/reports_screen.dart';
 import 'package:mammo_care/features/analyses/repository/analysis_repository.dart';
-import 'package:mammo_care/features/analyses/service/mock_ai_analysis_service.dart';
 import 'package:mammo_care/features/analyses/view_model/reports_cubit.dart';
 import 'package:mammo_care/features/analyses/view_model/reports_state.dart';
 import 'package:mammo_care/features/analyses/view_model/scan_cubit.dart';
@@ -72,19 +70,20 @@ class _FakeAnalysisRepository extends AnalysisRepository {
   }) async {
     if (shouldFail) throw Exception('Simulated failure');
     onStageChanged?.call(AnalysisSubmissionStage.analyzing);
-    final ai = await const MockAiAnalysisService(
-      simulatedDelay: Duration.zero,
-    ).analyzeFiles(files);
     onStageChanged?.call(AnalysisSubmissionStage.uploadingFiles);
     onStageChanged?.call(AnalysisSubmissionStage.savingRecord);
 
     final created = AnalysisModel(
       id: 'ana-${items.length + 1}',
       userId: 'user-1',
-      status: ai.status,
-      result: ai.result,
-      aiModelVersion: ai.aiModelVersion,
-      errorMessage: ai.errorMessage,
+      status: AnalysisStatus.completed,
+      result: const {
+        'predicted_birads': '2',
+        'confidence': 'high',
+        'reason': 'Benign calcifications noted.',
+        'insufficient_evidence': false,
+      },
+      aiModelVersion: 'gemini-3.1-flash-lite',
       createdAt: DateTime.now(),
       completedAt: DateTime.now(),
       files: files
@@ -201,12 +200,36 @@ PickedUploadFile _sampleFile(String name, {int size = 2048, String? ext}) {
   );
 }
 
+class _CapturingDioAdapter implements HttpClientAdapter {
+  _CapturingDioAdapter(this._handler);
+
+  final Future<ResponseBody> Function(RequestOptions options, String bodyText)
+      _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final chunks = <int>[];
+    if (requestStream != null) {
+      await for (final chunk in requestStream) {
+        chunks.addAll(chunk);
+      }
+    }
+    final bodyText = utf8.decode(chunks, allowMalformed: true);
+    return _handler(options, bodyText);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('MockAiAnalysisService & AnalysisResultDetails Unit Tests', () {
-    const service = MockAiAnalysisService(simulatedDelay: Duration.zero);
-
+  group('DioAiAnalysisService & AnalysisResultDetails Unit Tests', () {
     test('handles minimal {"result": "..."} JSON by enriching details', () {
       final benign = AnalysisResultDetails.fromJson(const {'result': 'Benign'});
       expect(benign.tone, ResultRiskTone.lowConcern);
@@ -223,22 +246,6 @@ void main() {
       expect(malignant.tone, ResultRiskTone.needsAttention);
       expect(malignant.requiresFollowUp, isTrue);
       expect(malignant.biradsCategory, 'BI-RADS 4');
-    });
-
-    test('MockAiAnalysisService supports multi-file input & keyword outcomes',
-        () async {
-      final benignRes = await service.analyzeFiles([
-        _sampleFile('mammo_benign.jpg'),
-        _sampleFile('report.pdf'),
-      ]);
-      expect(benignRes.status, AnalysisStatus.completed);
-      expect(benignRes.result?['result'], 'Benign');
-      expect(benignRes.result?['analyzed_files_count'], 2);
-
-      final rejectedRes =
-          await service.analyzeFiles([_sampleFile('invalid_blurry.png')]);
-      expect(rejectedRes.status, AnalysisStatus.rejected);
-      expect(rejectedRes.errorMessage, isNotEmpty);
     });
 
     test('AnalysisModel parses joined analysis_files cleanly', () {
@@ -267,14 +274,15 @@ void main() {
       expect(model.details.tone, ResultRiskTone.normal);
     });
 
-    test('HttpAiAnalysisService sends cc_image & mlo_image and parses live FastAPI response',
+    test('DioAiAnalysisService sends cc_image & mlo_image via Dio and parses live FastAPI response',
         () async {
-      late http.BaseRequest capturedRequest;
+      late RequestOptions capturedOptions;
       late String capturedBody;
 
-      final mockClient = MockClient.streaming((request, bodyStream) async {
-        capturedRequest = request;
-        capturedBody = await bodyStream.bytesToString();
+      final dio = Dio();
+      dio.httpClientAdapter = _CapturingDioAdapter((options, bodyText) async {
+        capturedOptions = options;
+        capturedBody = bodyText;
         final payload = jsonEncode({
           'success': true,
           'predicted_birads': '1',
@@ -284,16 +292,18 @@ void main() {
           'model': 'gemini-3.1-flash-lite',
           'disclaimer': 'Research output only. Not a clinical diagnosis.',
         });
-        return http.StreamedResponse(
-          Stream.value(utf8.encode(payload)),
+        return ResponseBody.fromString(
+          payload,
           200,
-          headers: {'content-type': 'application/json'},
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
         );
       });
 
-      final service = HttpAiAnalysisService(
+      final service = DioAiAnalysisService(
         baseUrl: 'https://ai.example.invalid',
-        httpClient: mockClient,
+        dio: dio,
       );
 
       final res = await service.analyzeFiles([
@@ -301,12 +311,12 @@ void main() {
         _sampleFile('mlo_view.png').copyWith(viewRole: 'mlo'),
       ]);
 
-      expect(capturedRequest.method, 'POST');
+      expect(capturedOptions.method, 'POST');
       expect(
-        capturedRequest.url.toString(),
+        capturedOptions.uri.toString(),
         'https://ai.example.invalid/predict',
       );
-      expect(capturedRequest.headers['ngrok-skip-browser-warning'], 'true');
+      expect(capturedOptions.headers['ngrok-skip-browser-warning'], 'true');
       expect(capturedBody, contains('name="cc_image"'));
       expect(capturedBody, contains('name="mlo_image"'));
       expect(res.status, AnalysisStatus.rejected);
@@ -342,6 +352,36 @@ void main() {
       });
       expect(cat4.tone, ResultRiskTone.needsAttention);
       expect(cat4.requiresFollowUp, isTrue);
+    });
+
+    test('DioAiAnalysisService maps FastAPI validation errors cleanly', () async {
+      final dio = Dio();
+      dio.httpClientAdapter = _CapturingDioAdapter((options, bodyText) async {
+        return ResponseBody.fromString(
+          jsonEncode({'detail': 'Both cc_image and mlo_image must be valid images.'}),
+          422,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        );
+      });
+
+      final service = DioAiAnalysisService(
+        baseUrl: 'https://ai.example.invalid',
+        dio: dio,
+      );
+
+      expect(
+        () => service.analyzeFiles([
+          _sampleFile('cc_view.png').copyWith(viewRole: 'cc'),
+          _sampleFile('mlo_view.png').copyWith(viewRole: 'mlo'),
+        ]),
+        throwsA(
+          predicate<Object>(
+            (e) => e.toString().contains('Both cc_image and mlo_image'),
+          ),
+        ),
+      );
     });
   });
 
@@ -501,7 +541,7 @@ void main() {
             id: 'rep-1',
             userId: 'user-1',
             status: AnalysisStatus.completed,
-            result: const {'result': 'Benign', 'is_mock': true},
+            result: const {'result': 'Benign'},
             createdAt: DateTime(2026, 12, 17, 12),
             files: const [
               AnalysisFileModel(

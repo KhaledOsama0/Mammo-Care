@@ -8,7 +8,7 @@ import '../model/analysis_model.dart';
 import '../model/analysis_status.dart';
 import '../model/picked_upload_file.dart';
 import '../service/ai_analysis_service.dart';
-import '../service/http_ai_analysis_service.dart';
+import '../service/dio_ai_analysis_service.dart';
 
 enum AnalysisSubmissionStage {
   analyzing,
@@ -56,7 +56,7 @@ class AnalysisRepository {
     final userId = _requireUserId();
     final analysisId = _uuid.v4();
 
-    // 1. Run AI analysis (mock or real HTTP API)
+    // 1. Run AI analysis via live Dio API
     onStageChanged?.call(AnalysisSubmissionStage.analyzing);
     final aiResponse = await _aiService.analyzeFiles(files);
 

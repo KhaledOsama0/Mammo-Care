@@ -445,8 +445,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savingResult => 'جاري حفظ التقرير في حسابك...';
 
   @override
-  String get mockModeBanner =>
-      'وضع التجربة (Mock AI) · النتائج تجريبية وتُحفظ فعلياً في Supabase';
+  String get aiApiNotConfigured =>
+      'رابط API الذكاء الاصطناعي غير مضبوط. أضف AI_API_URL في ملف .env.json.';
 
   @override
   String get analysisResultTitle => 'نتيجة التحليل';
@@ -520,9 +520,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navScan => 'فحص';
-
-  @override
-  String get demoAiBadge => 'ذكاء اصطناعي تجريبي';
 
   @override
   String get signOutConfirmPrompt => 'هل أنت متأكد من رغبتك في تسجيل الخروج؟';

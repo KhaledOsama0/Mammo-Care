@@ -24,10 +24,6 @@ abstract class AppConstants {
     'AI_PREDICT_ENDPOINT',
     defaultValue: '/predict',
   );
-  static const bool useMockAi = bool.fromEnvironment(
-    'USE_MOCK_AI',
-    defaultValue: false,
-  );
 
   // Shared Preferences Keys
   static const String localeKey = 'app_locale';

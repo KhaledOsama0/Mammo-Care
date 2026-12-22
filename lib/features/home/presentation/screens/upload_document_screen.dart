@@ -115,8 +115,7 @@ class _UploadDocumentView extends StatelessWidget {
     final colors = AppColors.of(context);
     final styles = AppTextStyles.of(context);
     final l10n = context.l10n;
-    final isMockAi =
-        AppConstants.useMockAi || AppConstants.aiApiBaseUrl.trim().isEmpty;
+    final hasAiApiUrl = AppConstants.aiApiBaseUrl.trim().isNotEmpty;
     final hasTopNav = MainShellScope.hasTopNav(context);
     final isWide = context.screenWidth >= 680;
 
@@ -168,31 +167,33 @@ class _UploadDocumentView extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isMockAi ? colors.surfaceVariant : colors.badgeNormal,
+                  color: hasAiApiUrl ? colors.badgeNormal : colors.badgeNeedAction,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isMockAi
-                        ? colors.border
-                        : colors.badgeNormalText.withValues(alpha: 0.3),
+                    color: (hasAiApiUrl ? colors.badgeNormalText : colors.error)
+                        .withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
-                      isMockAi
-                          ? Icons.science_outlined
-                          : Icons.cloud_done_outlined,
+                      hasAiApiUrl
+                          ? Icons.cloud_done_outlined
+                          : Icons.cloud_off_outlined,
                       size: 18,
-                      color: isMockAi ? colors.primary : colors.badgeNormalText,
+                      color:
+                          hasAiApiUrl ? colors.badgeNormalText : colors.error,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        isMockAi ? l10n.mockModeBanner : l10n.liveAiBanner,
+                        hasAiApiUrl
+                            ? l10n.liveAiBanner
+                            : l10n.aiApiNotConfigured,
                         style: styles.caption.copyWith(
-                          color: isMockAi
-                              ? colors.primary
-                              : colors.badgeNormalText,
+                          color: hasAiApiUrl
+                              ? colors.badgeNormalText
+                              : colors.error,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

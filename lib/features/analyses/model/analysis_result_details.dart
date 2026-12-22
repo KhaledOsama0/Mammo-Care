@@ -13,7 +13,7 @@ enum ResultRiskTone {
 ///
 /// Supports the live FastAPI contract (`predicted_birads`, `confidence`,
 /// `reason`, `insufficient_evidence`, `model`, `disclaimer`) as well as
-/// minimal `{"result": "..."}` or rich mock payloads.
+/// minimal `{"result": "..."}` payloads.
 class AnalysisResultDetails extends Equatable {
   const AnalysisResultDetails({
     required this.rawLabel,
@@ -31,7 +31,6 @@ class AnalysisResultDetails extends Equatable {
     this.confidenceLabelEn,
     this.confidenceLabelAr,
     this.apiDisclaimer,
-    this.isMock = false,
   });
 
   final String rawLabel;
@@ -49,7 +48,6 @@ class AnalysisResultDetails extends Equatable {
   final String? confidenceLabelEn;
   final String? confidenceLabelAr;
   final String? apiDisclaimer;
-  final bool isMock;
 
   String label(bool isArabic) => isArabic ? labelAr : labelEn;
   String summary(bool isArabic) => isArabic ? summaryAr : summaryEn;
@@ -73,7 +71,6 @@ class AnalysisResultDetails extends Equatable {
     String? errorMessage,
   }) {
     final map = json ?? const <String, dynamic>{};
-    final isMock = map['is_mock'] == true;
     final apiDisclaimer = _extractString(map, ['disclaimer']);
     final apiReason = _extractString(
       map,
@@ -112,7 +109,6 @@ class AnalysisResultDetails extends Equatable {
           'تحقق من اتصال الإنترنت وأعد محاولة رفع الفحص.',
         ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -152,7 +148,6 @@ class AnalysisResultDetails extends Equatable {
           'راجع أخصائي الأشعة إذا استمرت مشكلة وضوح الصورة.',
         ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -181,7 +176,6 @@ class AnalysisResultDetails extends Equatable {
         recommendationsEn: customRecsEn,
         recommendationsAr: customRecsAr,
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -240,7 +234,6 @@ class AnalysisResultDetails extends Equatable {
               'هذا التقييم استرشادي ولا يُعد تشخيصاً طبياً نهائياً.',
             ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -279,7 +272,6 @@ class AnalysisResultDetails extends Equatable {
               'شاركي هذا التقرير مع طبيبك في المتابعة الدورية المعتادة.',
             ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -319,7 +311,6 @@ class AnalysisResultDetails extends Equatable {
             'احتفظي بهذا التقرير في سجلك للمقارنة مع الفحوصات المستقبلية.',
           ],
       apiDisclaimer: apiDisclaimer,
-      isMock: isMock,
     );
   }
 
@@ -336,7 +327,6 @@ class AnalysisResultDetails extends Equatable {
     required List<String>? recommendationsEn,
     required List<String>? recommendationsAr,
     required String? apiDisclaimer,
-    required bool isMock,
   }) {
     if (birads == '1') {
       return AnalysisResultDetails(
@@ -373,7 +363,6 @@ class AnalysisResultDetails extends Equatable {
               'شاركي هذا التقرير مع طبيبك في المتابعة المعتادة.',
             ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -425,7 +414,6 @@ class AnalysisResultDetails extends Equatable {
               'احتفظي بهذا التقرير في سجلك للمقارنة المستقبلية.',
             ],
         apiDisclaimer: apiDisclaimer,
-        isMock: isMock,
       );
     }
 
@@ -468,7 +456,6 @@ class AnalysisResultDetails extends Equatable {
             'اصطحبي صور الأشعة الأصلية (CC و MLO) معك أثناء الكشف.',
           ],
       apiDisclaimer: apiDisclaimer,
-      isMock: isMock,
     );
   }
 
@@ -551,6 +538,5 @@ class AnalysisResultDetails extends Equatable {
         findingsAr,
         recommendationsEn,
         recommendationsAr,
-        isMock,
       ];
 }

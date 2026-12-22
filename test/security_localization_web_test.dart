@@ -19,7 +19,7 @@ import 'package:mammo_care/features/analyses/model/picked_upload_file.dart';
 import 'package:mammo_care/features/analyses/presentation/screens/analysis_result_screen.dart';
 import 'package:mammo_care/features/analyses/presentation/screens/reports_screen.dart';
 import 'package:mammo_care/features/analyses/repository/analysis_repository.dart';
-import 'package:mammo_care/features/analyses/service/mock_ai_analysis_service.dart';
+import 'package:mammo_care/features/analyses/service/dio_ai_analysis_service.dart';
 import 'package:mammo_care/features/analyses/view_model/reports_cubit.dart';
 import 'package:mammo_care/features/auth/model/user_model.dart';
 import 'package:mammo_care/features/auth/presentation/screens/forgot_pass_screen.dart';
@@ -85,15 +85,12 @@ class _TestAnalysisRepo extends AnalysisRepository {
     required List<PickedUploadFile> files,
     void Function(AnalysisSubmissionStage stage)? onStageChanged,
   }) async {
-    const mock = MockAiAnalysisService(simulatedDelay: Duration.zero);
-    final res = await mock.analyzeFiles(files);
     return AnalysisModel(
       id: 'new-1',
       userId: 'test-uid-12345678',
-      status: res.status,
-      result: res.result,
-      aiModelVersion: res.aiModelVersion,
-      errorMessage: res.errorMessage,
+      status: AnalysisStatus.completed,
+      result: const {'predicted_birads': '1', 'confidence': 'high'},
+      aiModelVersion: 'gemini-3.1-flash-lite',
       createdAt: DateTime.now(),
       completedAt: DateTime.now(),
     );
@@ -227,6 +224,23 @@ void main() {
       expect(SupabaseConfig.isInitialized, isFalse);
       expect(() => SupabaseConfig.client, throwsStateError);
       expect(AppConstants.aiApiBaseUrl, isEmpty);
+      expect(
+        () => AiServiceFactory.create().analyzeFiles([
+          PickedUploadFile(
+            name: 'cc.png',
+            bytes: Uint8List.fromList([1]),
+            size: 1,
+            viewRole: 'cc',
+          ),
+          PickedUploadFile(
+            name: 'mlo.png',
+            bytes: Uint8List.fromList([1]),
+            size: 1,
+            viewRole: 'mlo',
+          ),
+        ]),
+        throwsStateError,
+      );
     });
 
     test('AppErrorFormatter translates errors cleanly in Arabic & English', () {

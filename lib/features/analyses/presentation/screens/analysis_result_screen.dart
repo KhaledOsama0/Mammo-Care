@@ -87,7 +87,7 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
           _signedUrls[file.storagePath] = url;
         });
       } catch (_) {
-        // Ignore signed URL failure in offline/mocked widget tests.
+        // Ignore signed URL failure when running isolated widget tests.
       }
     }
   }
@@ -268,40 +268,6 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
                         style: styles.badgeText.copyWith(color: colors.primary),
                       ),
                     ),
-                  // if (analysis.aiModelVersion != null &&
-                  //     analysis.aiModelVersion!.isNotEmpty)
-                  //   Container(
-                  //     padding: const EdgeInsets.symmetric(
-                  //       horizontal: 10,
-                  //       vertical: 5,
-                  //     ),
-                  //     decoration: BoxDecoration(
-                  //       color: colors.surfaceVariant,
-                  //       borderRadius: BorderRadius.circular(20),
-                  //     ),
-                  //     child: Text(
-                  //       analysis.aiModelVersion!,
-                  //       style: styles.badgeText
-                  //           .copyWith(color: colors.textSecondary),
-                  //     ),
-                  //   ),
-                  // if (details.isMock)
-                  //   Container(
-                  //     padding: const EdgeInsets.symmetric(
-                  //       horizontal: 8,
-                  //       vertical: 4,
-                  //     ),
-                  //     decoration: BoxDecoration(
-                  //       color: colors.secondaryLight.withValues(alpha: 0.45),
-                  //       borderRadius: BorderRadius.circular(20),
-                  //     ),
-                  //     child: Text(
-                  //       'Demo AI',
-                  //       style: styles.badgeText.copyWith(
-                  //         color: colors.primaryDark,
-                  //       ),
-                  //     ),
-                  //   ),
                 ],
               ),
               const SizedBox(height: 14),

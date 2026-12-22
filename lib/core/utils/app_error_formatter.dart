@@ -20,10 +20,11 @@ abstract final class AppErrorFormatter {
     final lower = raw.toLowerCase();
 
     if (lower.contains('supabase is not initialized') ||
-        lower.contains('--dart-define-from-file')) {
+        lower.contains('--dart-define-from-file') ||
+        lower.contains('ai_api_url is not configured')) {
       return isArabic
-          ? 'إعدادات الاتصال بـ Supabase غير مفعّلة. يرجى التشغيل باستخدام --dart-define-from-file=.env.json.'
-          : 'Backend configuration is missing. Run the app with --dart-define-from-file=.env.json.';
+          ? 'إعدادات الاتصال بالخادم غير مفعّلة. يرجى تمرير ملف .env.json (متضمناً AI_API_URL وبيانات Supabase).'
+          : 'Backend or AI API configuration is missing. Run the app with --dart-define-from-file=.env.json.';
     }
 
     if (lower.contains('cors') || lower.contains('from web browser')) {

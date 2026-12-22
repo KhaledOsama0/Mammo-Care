@@ -444,8 +444,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savingResult => 'Saving report to your account...';
 
   @override
-  String get mockModeBanner =>
-      'Demo AI Mode · Results are simulated and saved to your Supabase backend';
+  String get aiApiNotConfigured =>
+      'AI API URL is missing. Add AI_API_URL in .env.json.';
 
   @override
   String get analysisResultTitle => 'Analysis Result';
@@ -520,9 +520,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navScan => 'Scan';
-
-  @override
-  String get demoAiBadge => 'Demo AI';
 
   @override
   String get signOutConfirmPrompt => 'Are you sure you want to sign out?';
