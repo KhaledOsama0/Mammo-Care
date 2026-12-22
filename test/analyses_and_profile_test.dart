@@ -660,6 +660,7 @@ void main() {
       expect(find.text('صورة CC (زاوية رأسية)'), findsNWidgets(2));
       expect(find.text('صورة MLO (زاوية مائلة)'), findsNWidgets(2));
       expect(find.text('التقاط صورة'), findsNothing);
+      expect(find.text('إضافة ملفات أخرى (PDF، تقارير...)'), findsNothing);
     });
 
     testWidgets('LogInScreen pre-fills saved email from SharedPreferences',
@@ -715,8 +716,22 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Web desktop shows unified top bar without NavigationRail or BottomNavigationBar
+      // Web desktop shows unified top bar with logo image (no heart icon, NavigationRail or BottomNavigationBar)
       expect(find.byKey(const Key('web_top_nav')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('web_top_nav')),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('web_top_nav')),
+          matching: find.byIcon(Icons.favorite_rounded),
+        ),
+        findsNothing,
+      );
       expect(find.byType(NavigationRail), findsNothing);
       expect(find.byType(BottomNavigationBar), findsNothing);
 

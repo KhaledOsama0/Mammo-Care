@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Upload both mammogram views (CC & MLO) for AI prediction, plus any extra medical reports.'**
+  /// **'Upload both mammogram views (CC & MLO) for AI prediction.'**
   String get uploadSubtitle;
 
   /// No description provided for @chooseFile.
@@ -865,18 +865,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required · Upload MLO mammogram image'**
   String get mloViewHint;
-
-  /// No description provided for @additionalFilesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Additional Medical Files (Optional)'**
-  String get additionalFilesTitle;
-
-  /// No description provided for @addExtraFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Add extra files (PDF, reports...)'**
-  String get addExtraFiles;
 
   /// No description provided for @bothViewsRequired.
   ///

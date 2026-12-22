@@ -389,7 +389,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'ارفع صورتي الماموجرام (CC و MLO) لتحليل الذكاء الاصطناعي، ويمكنك إرفاق أي ملفات أو تقارير إضافية.';
+      'ارفع صورتي الماموجرام (CC و MLO) لتحليل الذكاء الاصطناعي.';
 
   @override
   String get chooseFile => 'اختر ملفات';
@@ -409,12 +409,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mloViewHint => 'مطلوبة · اختر صورة الأشعة بزاوية MLO';
-
-  @override
-  String get additionalFilesTitle => 'ملفات طبية إضافية (اختياري)';
-
-  @override
-  String get addExtraFiles => 'إضافة ملفات أخرى (PDF، تقارير...)';
 
   @override
   String get bothViewsRequired => 'يرجى رفع صورتي CC و MLO معاً لبدء التحليل.';

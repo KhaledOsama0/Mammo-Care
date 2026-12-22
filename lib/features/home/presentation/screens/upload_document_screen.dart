@@ -66,22 +66,6 @@ class _UploadDocumentView extends StatelessWidget {
     }
   }
 
-  Future<void> _pickExtraFiles(BuildContext context) async {
-    final l10n = context.l10n;
-    final cubit = context.read<ScanCubit>();
-
-    final picked = await FilePicker.pickFiles(type: FileType.any);
-    if (picked.isEmpty || !context.mounted) return;
-
-    final converted = <PickedUploadFile>[];
-    for (final file in picked) {
-      converted.add(await PickedUploadFile.fromPlatformFile(file));
-    }
-    if (!context.mounted) return;
-
-    cubit.addExtraFiles(converted, fileTooLargeMessage: l10n.fileTooLarge);
-  }
-
   String _stageText(BuildContext context, AnalysisSubmissionStage? stage) {
     final l10n = context.l10n;
     switch (stage) {
@@ -218,44 +202,6 @@ class _UploadDocumentView extends StatelessWidget {
                 const SizedBox(height: 16),
                 mloSlot,
               ],
-
-              const SizedBox(height: 20),
-              Text(
-                l10n.additionalFilesTitle,
-                style: styles.labelLarge.copyWith(color: colors.textPrimary),
-              ),
-              const SizedBox(height: 8),
-              if (state.extraFiles.isNotEmpty) ...[
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: state.extraFiles.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    return PickedFileCard(
-                      file: state.extraFiles[index],
-                      enabled: !state.isSubmitting,
-                      onRemove: () =>
-                          context.read<ScanCubit>().removeExtraFileAt(index),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
-              OutlinedButton.icon(
-                onPressed: state.isSubmitting
-                    ? null
-                    : () => _pickExtraFiles(context),
-                icon: const Icon(Icons.attach_file_rounded, size: 18),
-                label: Text(l10n.addExtraFiles),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                ),
-              ),
 
               if (state.errorMessage != null) ...[
                 const SizedBox(height: 14),

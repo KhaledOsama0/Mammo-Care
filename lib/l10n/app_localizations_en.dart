@@ -388,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadSubtitle =>
-      'Upload both mammogram views (CC & MLO) for AI prediction, plus any extra medical reports.';
+      'Upload both mammogram views (CC & MLO) for AI prediction.';
 
   @override
   String get chooseFile => 'Choose files';
@@ -408,12 +408,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mloViewHint => 'Required · Upload MLO mammogram image';
-
-  @override
-  String get additionalFilesTitle => 'Additional Medical Files (Optional)';
-
-  @override
-  String get addExtraFiles => 'Add extra files (PDF, reports...)';
 
   @override
   String get bothViewsRequired =>

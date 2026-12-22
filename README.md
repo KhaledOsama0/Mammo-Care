@@ -45,7 +45,7 @@
 | **Splash & Onboarding** | Animated splash screen (`SharedPreferences`-backed routing) and a 3-slide onboarding flow with skip, persistent completion state, live EN/AR toggle, and Light/Dark theme switch. |
 | **Authentication & Route Protection** | Supabase Auth (`Sign Up`, `Sign In` with last-email recall, `Forgot Password`, `Reset Password`, `Sign Out`) plus `GoRouter` auth guards redirecting unauthenticated requests away from `/home`, `/scan`, `/reports`, `/reports/:id`, and `/profile`. |
 | **Responsive Navigation Shell** | Adaptive layout switching cleanly between a unified **Web/Tablet Top Navigation Bar** (`>= 600px`) with language/theme/avatar controls and a **Mobile Bottom Navigation Bar** (`< 600px`). |
-| **Multi-View AI Scan Upload** | Dedicated required **CC View** and **MLO View** pickers plus optional **Additional Medical Files** (up to **50 MB** each, any format) with live upload stage indicators and bilingual error handling. |
+| **Multi-View AI Scan Upload** | Dedicated required **CC View** and **MLO View** image pickers (up to **50 MB** each) with live upload stage indicators and bilingual error handling. |
 | **Live FastAPI AI Integration** | Connects via `Dio` (`multipart/form-data` with `cc_image`, `mlo_image`) to FastAPI `POST /predict` with adaptive BI-RADS (`0–6`), confidence, status (`completed`, `rejected`, `failed`), and reason parsing. |
 | **Structured Assessment Results** | Displays BI-RADS badge, risk tone indicator, confidence progress bar, bilingual clinical summary, findings, recommended next steps, private signed-URL file previews (`Image.network` dialog / external launcher), and localized disclaimer. |
 | **Reports History & KPIs** | Interactive summary strip (`Total`, `This year`, `Need action`), status filter chips, responsive desktop 2-column grid / mobile list, pull-to-refresh, and confirmed cascade deletion across database and private storage. |
@@ -173,7 +173,7 @@ flutter test
 - [x] Externalize all Supabase and AI API configuration via `--dart-define-from-file=.env.json`
 - [x] Build Splash & Onboarding with `SharedPreferences` session routing
 - [x] Implement Sign Up, Sign In, Forgot Password, Reset Password, and `GoRouter` route protection
-- [x] Implement multi-file Scan Upload (`CC + MLO` + extra attachments) with live `Dio` `POST /predict` integration
+- [x] Implement dual-view Scan Upload (`CC + MLO`) with live `Dio` `POST /predict` integration
 - [x] Build structured BI-RADS Result view with private signed URL previews
 - [x] Implement Reports History with KPI metrics, filters, and cascade deletion
 - [x] Implement Patient Profile editing & persistent English/Arabic (RTL) and Light/Dark settings

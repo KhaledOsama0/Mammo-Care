@@ -232,14 +232,23 @@ class _WebTopNavBar extends StatelessWidget {
                         Container(
                           width: 36,
                           height: 36,
+                          padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
                             color: colors.secondary.withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(
-                            Icons.favorite_rounded,
-                            color: colors.primary,
-                            size: 20,
+                          child: Image.asset(
+                            'assets/images/logos/mammo.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => Image.asset(
+                              'assets/images/logos/logo.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.favorite_rounded,
+                                color: colors.primary,
+                                size: 20,
+                              ),
+                            ),
                           ),
                         ),
                         if (showBrandText) ...[
