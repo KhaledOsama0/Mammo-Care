@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/app_error_formatter.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../../core/widgets/main_shell_scaffold.dart';
 import '../../../home/presentation/widgets/home_app_bar.dart';
@@ -26,8 +28,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     super.initState();
     final cubit = context.read<ReportsCubit>();
     if (cubit.state.loadStatus == ReportsLoadStatus.initial) {
-      final isArabic =
-          WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ar';
+      final isArabic = context.read<LocaleCubit>().isArabic;
       cubit.loadReports(isArabic: isArabic);
     }
   }
@@ -214,7 +215,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     else if (state.loadStatus == ReportsLoadStatus.error &&
                         state.analyses.isEmpty)
                       _ErrorBox(
-                        message: state.errorMessage ?? l10n.errorSomethingWrong,
+                        message: state.errorMessage != null
+                            ? AppErrorFormatter.format(
+                                state.errorMessage!,
+                                isArabic: isArabic,
+                                fallback: l10n.errorSomethingWrong,
+                              )
+                            : l10n.errorSomethingWrong,
                         onRetry: () => context
                             .read<ReportsCubit>()
                             .loadReports(isArabic: isArabic),

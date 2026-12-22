@@ -205,10 +205,61 @@ class AuthRepository {
             ? 'تم تجاوز الحد الأقصى لإرسال الإيميلات (3-4 إيميلات في الساعة لخدمة Supabase المجانية). يرجى الانتظار أو تفعيل Custom SMTP في Supabase.'
             : 'Email rate limit exceeded (Supabase free limit is 3-4 emails/hour). Please wait or enable Custom SMTP in Supabase.';
       }
+      if (message.contains('email not confirmed')) {
+        return isArabic
+            ? 'يرجى تأكيد بريدك الإلكتروني أولاً من خلال الرابط المرسل إليك.'
+            : 'Please confirm your email address before signing in.';
+      }
+      if (message.contains('new password should be different')) {
+        return isArabic
+            ? 'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.'
+            : 'New password must be different from your current password.';
+      }
+      if (message.contains('password should be at least') ||
+          message.contains('weak_password')) {
+        return isArabic
+            ? 'يجب ألا تقل كلمة المرور عن 6 أحرف.'
+            : 'Password must be at least 6 characters.';
+      }
+      if (message.contains('unable to validate email') ||
+          message.contains('invalid email')) {
+        return isArabic
+            ? 'يرجى إدخال بريد إلكتروني صحيح.'
+            : 'Please enter a valid email address.';
+      }
+      if (message.contains('user could not be found') ||
+          message.contains('user not found')) {
+        return isArabic
+            ? 'تعذر العثور على هذا الحساب.'
+            : 'User could not be found.';
+      }
+      if (message.contains('could not complete registration')) {
+        return isArabic
+            ? 'تعذر إتمام إنشاء الحساب. يرجى المحاولة مرة أخرى.'
+            : 'Could not complete registration.';
+      }
+      if (message.contains('failed to update password')) {
+        return isArabic
+            ? 'تعذر تحديث كلمة المرور. يرجى المحاولة مرة أخرى.'
+            : 'Failed to update password.';
+      }
+      if (message.contains('auth session missing') ||
+          message.contains('session_not_found') ||
+          message.contains('token has expired') ||
+          message.contains('jwt')) {
+        return isArabic
+            ? 'انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.'
+            : 'Your session has expired. Please sign in again.';
+      }
       if (message.contains('network') || message.contains('socket')) {
         return isArabic
             ? 'تعذر الاتصال بالخادم، يرجى التأكد من اتصال الإنترنت.'
             : 'Network error. Please check your internet connection.';
+      }
+      if (isArabic &&
+          !AppErrorFormatter.containsArabic(error.message) &&
+          RegExp(r'[A-Za-z]').hasMatch(error.message)) {
+        return 'حدث خطأ أثناء المصادقة. يرجى التحقق من بياناتك والمحاولة مرة أخرى.';
       }
       return error.message;
     }

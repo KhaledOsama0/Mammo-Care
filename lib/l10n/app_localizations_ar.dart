@@ -421,7 +421,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get liveAiBanner =>
-      'متصل بـ API الذكاء الاصطناعي · POST /predict (CC + MLO)';
+      'متصل بخدمة الذكاء الاصطناعي · فحص الماموجرام (CC و MLO)';
 
   @override
   String get uploadFile => 'تحليل وحفظ';

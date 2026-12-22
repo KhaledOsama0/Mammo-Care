@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/config/supabase_config.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_router.dart';
+import 'core/utils/context_ext.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'features/analyses/view_model/reports_cubit.dart';
@@ -93,7 +94,7 @@ class MainApp extends StatelessWidget {
                 },
                 builder: (context, child) {
                   return MaterialApp.router(
-                    title: 'Mammo Care',
+                    onGenerateTitle: (context) => context.l10n.appName,
                     debugShowCheckedModeBanner: false,
                     scrollBehavior: const AppScrollBehavior(),
                     routerConfig: AppRouter.router,

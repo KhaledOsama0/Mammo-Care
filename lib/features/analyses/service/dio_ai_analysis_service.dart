@@ -18,7 +18,7 @@ class DioAiAnalysisService implements AiAnalysisService {
             Dio(
               BaseOptions(
                 connectTimeout: const Duration(seconds: 30),
-                sendTimeout: kIsWeb ? null : const Duration(seconds: 60),
+                sendTimeout: kIsWeb ? null : const Duration(seconds: 120),
                 receiveTimeout: const Duration(seconds: 90),
                 headers: const {
                   'ngrok-skip-browser-warning': 'true',

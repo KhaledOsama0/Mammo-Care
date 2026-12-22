@@ -149,7 +149,7 @@
   "additionalFilesTitle": "ملفات طبية إضافية (اختياري)",
   "addExtraFiles": "إضافة ملفات أخرى (PDF، تقارير...)",
   "bothViewsRequired": "يرجى رفع صورتي CC و MLO معاً لبدء التحليل.",
-  "liveAiBanner": "متصل بـ API الذكاء الاصطناعي · POST /predict (CC + MLO)",
+  "liveAiBanner": "متصل بخدمة الذكاء الاصطناعي · فحص الماموجرام (CC و MLO)",
   "uploadFile": "تحليل وحفظ",
   "chooseDifferentFile": "إضافة ملفات أخرى",
   "fileTooLarge": "حجم الملف أكبر من الحد الأقصى 50 ميجابايت.",

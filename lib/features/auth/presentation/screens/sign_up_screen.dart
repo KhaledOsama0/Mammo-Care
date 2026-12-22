@@ -6,6 +6,7 @@ import 'package:mammo_care/core/widgets/app_scaffold.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/utils/locale_revalidation_mixin.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
@@ -21,8 +22,8 @@ class SignUpScreen extends StatefulWidget {
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _SignUpScreenState extends State<SignUpScreen>
+    with LocaleRevalidationMixin {
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
@@ -30,7 +31,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController confirmPassController = TextEditingController();
 
   void _onSignUpPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
+    if (validateForm()) {
       context.read<AuthCubit>().signUp(
             email: emailController.text.trim(),
             password: passController.text,
@@ -80,7 +81,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         return AppScaffold(
           showBack: true,
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

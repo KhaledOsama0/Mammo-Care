@@ -36,7 +36,7 @@ class SignOutButton extends StatelessWidget {
     );
 
     if (shouldLogout == true && context.mounted) {
-      await context.read<AuthCubit>().signOut();
+      await context.read<AuthCubit>().signOut(isArabic: context.isRtl);
     }
   }
 

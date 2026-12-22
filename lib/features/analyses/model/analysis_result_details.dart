@@ -84,18 +84,19 @@ class AnalysisResultDetails extends Equatable {
     final insufficientEvidence = map['insufficient_evidence'] == true;
 
     if (status == AnalysisStatus.failed) {
-      final msg = errorMessage?.trim().isNotEmpty == true
-          ? errorMessage!.trim()
-          : 'Could not complete analysis.';
+      final rawErr = errorMessage?.trim();
+      final msg =
+          (rawErr != null && rawErr.isNotEmpty) ? rawErr : 'Could not complete analysis.';
+      final arMsg = (rawErr != null && rawErr.isNotEmpty && _hasArabic(rawErr))
+          ? rawErr
+          : 'تعذر إتمام التحليل. يرجى المحاولة مرة أخرى.';
       return AnalysisResultDetails(
         rawLabel: 'Failed',
         labelEn: 'Analysis Failed',
         labelAr: 'فشل التحليل',
         tone: ResultRiskTone.failed,
         summaryEn: msg,
-        summaryAr: errorMessage?.trim().isNotEmpty == true
-            ? errorMessage!.trim()
-            : 'تعذر إتمام التحليل. يرجى المحاولة مرة أخرى.',
+        summaryAr: arMsg,
         findingsEn: const [
           'The submitted files could not be processed by the screening engine.',
         ],
@@ -116,6 +117,11 @@ class AnalysisResultDetails extends Equatable {
       final reason = apiReason ??
           errorMessage ??
           'The uploaded images did not contain sufficient breast tissue or diagnostic detail.';
+      final reasonAr = _hasArabic(apiReason)
+          ? apiReason!
+          : _hasArabic(errorMessage)
+              ? errorMessage!
+              : 'لم تحتوي الصور المرفوعة على أنسجة ثدي أو تفاصيل تشخيصية كافية لإتمام التحليل بدقة.';
       return AnalysisResultDetails(
         rawLabel: 'Insufficient Evidence',
         labelEn: insufficientEvidence
@@ -130,13 +136,13 @@ class AnalysisResultDetails extends Equatable {
         confidenceLabelEn: conf.labelEn,
         confidenceLabelAr: conf.labelAr,
         summaryEn: reason,
-        summaryAr: reason,
+        summaryAr: reasonAr,
         findingsEn: [
           reason,
           'Clear CC and MLO mammogram views are required for reliable evaluation.',
         ],
         findingsAr: [
-          reason,
+          reasonAr,
           'مطلوب صور ماموجرام واضحة بزاويتي CC و MLO للحصول على تقييم دقيق.',
         ],
         recommendationsEn: const [
@@ -153,7 +159,9 @@ class AnalysisResultDetails extends Equatable {
 
     final customSummaryEn =
         apiReason ?? _extractString(map, ['summary_en', 'summary']);
-    final customSummaryAr = _extractString(map, ['summary_ar']) ?? apiReason;
+    final explicitSummaryAr = _extractString(map, ['summary_ar']);
+    final customSummaryAr =
+        explicitSummaryAr ?? (_hasArabic(apiReason) ? apiReason : null);
     final customFindingsEn =
         _extractStringList(map['findings_en'] ?? map['findings']);
     final customFindingsAr = _extractStringList(map['findings_ar']);
@@ -280,7 +288,7 @@ class AnalysisResultDetails extends Equatable {
       labelEn: normalized.contains('benign') ? 'Benign · Low Concern' : rawValue,
       labelAr: normalized.contains('benign')
           ? 'تغيرات حميدة · خطورة منخفضة'
-          : rawValue,
+          : (_hasArabic(rawValue) ? rawValue : 'نتيجة الفحص'),
       tone: ResultRiskTone.lowConcern,
       biradsCategory: formattedBirads ?? 'BI-RADS 2',
       confidence: conf.value ?? 0.93,
@@ -461,6 +469,9 @@ class AnalysisResultDetails extends Equatable {
 
   static bool _containsAny(String source, List<String> terms) =>
       terms.any(source.contains);
+
+  static bool _hasArabic(String? text) =>
+      text != null && RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 
   static String? _extractString(Map<String, dynamic> map, List<String> keys) {
     for (final key in keys) {

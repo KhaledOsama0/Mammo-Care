@@ -6,6 +6,7 @@ import 'package:mammo_care/core/widgets/app_scaffold.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/utils/locale_revalidation_mixin.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
@@ -20,12 +21,12 @@ class ForgotPassScreen extends StatefulWidget {
   State<ForgotPassScreen> createState() => _ForgotPassScreenState();
 }
 
-class _ForgotPassScreenState extends State<ForgotPassScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _ForgotPassScreenState extends State<ForgotPassScreen>
+    with LocaleRevalidationMixin {
   final TextEditingController emailController = TextEditingController();
 
   void _onSendPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
+    if (validateForm()) {
       context.read<AuthCubit>().sendPasswordReset(
             email: emailController.text.trim(),
             isArabic: context.isRtl,
@@ -65,7 +66,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
         return AppScaffold(
           showBack: true,
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -116,13 +116,15 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   /// Sign Out
-  Future<void> signOut() async {
+  Future<void> signOut({bool isArabic = false}) async {
     emit(const AuthLoading());
     try {
       await _authRepository.signOut();
       emit(const Unauthenticated());
     } catch (e) {
-      emit(AuthError(message: e.toString(), error: e));
+      final errorMessage =
+          AuthRepository.formatErrorMessage(e, isArabic: isArabic);
+      emit(AuthError(message: errorMessage, error: e));
     }
   }
 

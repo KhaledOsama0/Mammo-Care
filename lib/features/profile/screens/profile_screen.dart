@@ -6,7 +6,9 @@ import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../core/utils/app_error_formatter.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/utils/locale_revalidation_mixin.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../../../core/widgets/main_shell_scaffold.dart';
 import '../../auth/view_model/auth_cubit.dart';
@@ -23,8 +25,8 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _ProfileScreenState extends State<ProfileScreen>
+    with LocaleRevalidationMixin {
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -37,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     final cubit = context.read<ProfileCubit>();
     if (cubit.state.status == ProfileStatus.initial) {
-      cubit.loadProfile();
+      cubit.loadProfile(isArabic: context.read<LocaleCubit>().isArabic);
     } else if (cubit.state.profile != null) {
       _hydrateFields(cubit.state.profile!);
     }
@@ -69,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm()) return;
 
     final cubit = context.read<ProfileCubit>();
     final authCubit = context.read<AuthCubit>();
@@ -124,7 +126,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   state.errorMessage != null) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(state.errorMessage!),
+                    content: Text(
+                      AppErrorFormatter.format(
+                        state.errorMessage!,
+                        isArabic: isArabic,
+                      ),
+                    ),
                     backgroundColor: colors.error,
                   ),
                 );
@@ -266,7 +273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: Center(child: CircularProgressIndicator()),
                             )
                           : Form(
-                              key: _formKey,
+                              key: formKey,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

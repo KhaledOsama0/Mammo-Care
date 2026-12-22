@@ -14,6 +14,7 @@ import 'package:mammo_care/core/theme/theme_cubit.dart';
 import 'package:mammo_care/core/utils/app_error_formatter.dart';
 import 'package:mammo_care/features/analyses/model/analysis_file_model.dart';
 import 'package:mammo_care/features/analyses/model/analysis_model.dart';
+import 'package:mammo_care/features/analyses/model/analysis_result_details.dart';
 import 'package:mammo_care/features/analyses/model/analysis_status.dart';
 import 'package:mammo_care/features/analyses/model/picked_upload_file.dart';
 import 'package:mammo_care/features/analyses/presentation/screens/analysis_result_screen.dart';
@@ -37,6 +38,7 @@ import 'package:mammo_care/features/profile/screens/profile_screen.dart';
 import 'package:mammo_care/features/profile/view_model/profile_cubit.dart';
 import 'package:mammo_care/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 class _TestAuthRepo extends AuthRepository {
   _TestAuthRepo({this.authed = false});
@@ -249,7 +251,7 @@ void main() {
       );
       expect(
         AppErrorFormatter.format(corsErr, isArabic: true),
-        contains('FastAPI'),
+        contains('CORS'),
       );
       expect(
         AppErrorFormatter.format(corsErr, isArabic: true),
@@ -497,6 +499,115 @@ void main() {
       expect(find.text('فحص'), findsOneWidget);
       expect(find.text('التقارير'), findsOneWidget);
       expect(find.text('حسابي'), findsOneWidget);
+    });
+  });
+
+  group('Arabic Localization Completeness & Leakage Prevention', () {
+    test('AnalysisResultDetails never leaks English API reason into Arabic UI',
+        () {
+      final birads = AnalysisResultDetails.fromJson(const {
+        'predicted_birads': '4',
+        'confidence': 'high',
+        'reason': 'Focal density observed; specialist follow-up recommended.',
+        'insufficient_evidence': false,
+      });
+      expect(birads.summary(true), isNot(contains('Focal density')));
+      expect(birads.findings(true).join(' '), isNot(contains('Focal density')));
+
+      final rejected = AnalysisResultDetails.fromJson(
+        const {
+          'predicted_birads': '1',
+          'confidence': 'low',
+          'reason': 'Blank test images contain insufficient diagnostic tissue.',
+          'insufficient_evidence': true,
+        },
+        status: AnalysisStatus.rejected,
+      );
+      expect(rejected.summary(true), isNot(contains('Blank test')));
+      expect(rejected.findings(true).join(' '), isNot(contains('Blank test')));
+    });
+
+    test('AuthRepository & AppErrorFormatter localize unhandled English errors cleanly in Arabic',
+        () {
+      expect(
+        AuthRepository.formatErrorMessage(
+          const AuthException('Email not confirmed'),
+          isArabic: true,
+        ),
+        contains('تأكيد بريدك'),
+      );
+      expect(
+        AuthRepository.formatErrorMessage(
+          const AuthException('Unexpected provider failure'),
+          isArabic: true,
+        ),
+        isNot(contains('Unexpected')),
+      );
+      expect(
+        AppErrorFormatter.format(
+          Exception('AI API returned HTTP 422.'),
+          isArabic: true,
+        ),
+        contains('422'),
+      );
+      expect(
+        AppErrorFormatter.format(
+          Exception('Some raw internal exception'),
+          isArabic: true,
+        ),
+        isNot(contains('Some raw internal')),
+      );
+    });
+
+    testWidgets(
+        'LogInScreen validation errors re-translate immediately when switching EN -> AR',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final localeCubit = LocaleCubit();
+      final unauthed = AuthCubit(authRepository: _TestAuthRepo(authed: false));
+      final reportsCubit = ReportsCubit(repository: _TestAnalysisRepo());
+      final profileCubit = ProfileCubit(repository: _TestProfileRepo());
+      addTearDown(() async {
+        await localeCubit.close();
+        await unauthed.close();
+        await reportsCubit.close();
+        await profileCubit.close();
+      });
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<LocaleCubit>.value(value: localeCubit),
+            BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+            BlocProvider<AuthCubit>.value(value: unauthed),
+            BlocProvider<ReportsCubit>.value(value: reportsCubit),
+            BlocProvider<ProfileCubit>.value(value: profileCubit),
+          ],
+          child: BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) => ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (context, _) => MaterialApp(
+                theme: AppTheme.light(isArabic: locale.languageCode == 'ar'),
+                locale: locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: const LogInScreen(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('This field is required'), findsNWidgets(2));
+
+      await tester.tap(find.text('عربي'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('This field is required'), findsNothing);
+      expect(find.text('هذا الحقل مطلوب'), findsNWidgets(2));
     });
   });
 

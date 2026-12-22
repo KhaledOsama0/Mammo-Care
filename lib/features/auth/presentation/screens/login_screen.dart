@@ -7,6 +7,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/utils/locale_revalidation_mixin.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
@@ -22,8 +23,8 @@ class LogInScreen extends StatefulWidget {
   State<LogInScreen> createState() => _LogInScreenState();
 }
 
-class _LogInScreenState extends State<LogInScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _LogInScreenState extends State<LogInScreen>
+    with LocaleRevalidationMixin {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passController = TextEditingController();
 
@@ -42,7 +43,7 @@ class _LogInScreenState extends State<LogInScreen> {
   }
 
   void _onSignInPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
+    if (validateForm()) {
       context.read<AuthCubit>().signIn(
             email: emailController.text.trim(),
             password: passController.text,
@@ -77,7 +78,7 @@ class _LogInScreenState extends State<LogInScreen> {
         return AppScaffold(
           showBack: false,
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

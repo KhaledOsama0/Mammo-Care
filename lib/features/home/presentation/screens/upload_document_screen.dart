@@ -6,6 +6,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/app_error_formatter.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
@@ -266,7 +267,11 @@ class _UploadDocumentView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    state.errorMessage!,
+                    AppErrorFormatter.format(
+                      state.errorMessage!,
+                      isArabic: context.isRtl,
+                      fallback: l10n.errorSomethingWrong,
+                    ),
                     style: styles.bodySmall.copyWith(
                       color: colors.error,
                       fontWeight: FontWeight.w600,

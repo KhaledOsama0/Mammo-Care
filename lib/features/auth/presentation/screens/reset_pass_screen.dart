@@ -6,6 +6,7 @@ import 'package:mammo_care/core/widgets/app_scaffold.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../core/utils/locale_revalidation_mixin.dart';
 import '../../../../core/widgets/custom_elevated_button.dart';
 import '../../view_model/auth_cubit.dart';
 import '../../view_model/auth_state.dart';
@@ -20,13 +21,13 @@ class ResetPassScreen extends StatefulWidget {
   State<ResetPassScreen> createState() => _ResetPassScreenState();
 }
 
-class _ResetPassScreenState extends State<ResetPassScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _ResetPassScreenState extends State<ResetPassScreen>
+    with LocaleRevalidationMixin {
   final TextEditingController passController = TextEditingController();
   final TextEditingController confirmPassController = TextEditingController();
 
   void _onResetPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
+    if (validateForm()) {
       context.read<AuthCubit>().updatePassword(
             newPassword: passController.text,
             isArabic: context.isRtl,
@@ -66,7 +67,7 @@ class _ResetPassScreenState extends State<ResetPassScreen> {
         return AppScaffold(
           showBack: true,
           child: Form(
-            key: _formKey,
+            key: formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
