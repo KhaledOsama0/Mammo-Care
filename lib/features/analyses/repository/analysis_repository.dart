@@ -212,6 +212,7 @@ class AnalysisRepository {
 
   /// Creates a temporary signed download/preview URL for a private file.
   Future<String> createSignedFileUrl(String storagePath) async {
+    _requireUserId();
     return client.storage
         .from(AppConstants.medicalFilesBucket)
         .createSignedUrl(storagePath, AppConstants.signedUrlExpirySeconds);

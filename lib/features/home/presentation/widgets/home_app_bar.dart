@@ -78,7 +78,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             size: 20,
             color: colors.textSecondary,
           ),
-          tooltip: 'Toggle Theme',
+          tooltip: l10n.themeTitle,
           onPressed: () {
             context.read<ThemeCubit>().toggleTheme();
           },

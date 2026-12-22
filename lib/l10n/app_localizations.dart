@@ -1075,6 +1075,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan'**
   String get navScan;
+
+  /// No description provided for @demoAiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo AI'**
+  String get demoAiBadge;
+
+  /// No description provided for @signOutConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
+  String get signOutConfirmPrompt;
+
+  /// No description provided for @accountCreatedConfirmEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created! Please check your email to confirm your account.'**
+  String get accountCreatedConfirmEmail;
+
+  /// No description provided for @passwordResetSentPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset link sent to your email.'**
+  String get passwordResetSentPrompt;
+
+  /// No description provided for @passwordUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated successfully. You can now sign in.'**
+  String get passwordUpdatedSuccess;
 }
 
 class _AppLocalizationsDelegate

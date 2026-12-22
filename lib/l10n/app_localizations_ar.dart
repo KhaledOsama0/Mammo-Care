@@ -520,4 +520,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navScan => 'فحص';
+
+  @override
+  String get demoAiBadge => 'ذكاء اصطناعي تجريبي';
+
+  @override
+  String get signOutConfirmPrompt => 'هل أنت متأكد من رغبتك في تسجيل الخروج؟';
+
+  @override
+  String get accountCreatedConfirmEmail =>
+      'تم إنشاء الحساب بنجاح! يرجى مراجعة بريدك الإلكتروني لتأكيد حسابك.';
+
+  @override
+  String get passwordResetSentPrompt =>
+      'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.';
+
+  @override
+  String get passwordUpdatedSuccess =>
+      'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.';
 }

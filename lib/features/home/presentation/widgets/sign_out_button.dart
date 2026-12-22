@@ -18,11 +18,7 @@ class SignOutButton extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.signOut),
-        content: Text(
-          context.isRtl
-              ? 'هل أنت متأكد من رغبتك في تسجيل الخروج؟'
-              : 'Are you sure you want to sign out?',
-        ),
+        content: Text(l10n.signOutConfirmPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

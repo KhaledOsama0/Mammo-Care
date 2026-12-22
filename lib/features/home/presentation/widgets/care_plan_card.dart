@@ -35,11 +35,13 @@ class CarePlanCard extends StatelessWidget {
                 size: 22.sp,
               ),
               SizedBox(width: 8.w),
-              Text(
-                l10n.yourCarePlan,
-                style: styles.heading4.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colors.textPrimary,
+              Expanded(
+                child: Text(
+                  l10n.yourCarePlan,
+                  style: styles.heading4.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
             ],

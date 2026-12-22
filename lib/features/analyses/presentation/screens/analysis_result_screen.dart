@@ -5,8 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/app_error_formatter.dart';
 import '../../../../core/utils/context_ext.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../model/analysis_file_model.dart';
 import '../../model/analysis_model.dart';
 import '../../repository/analysis_repository.dart';
@@ -71,7 +73,7 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = AppErrorFormatter.format(e, isArabic: context.isRtl);
       });
     }
   }
@@ -125,10 +127,11 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
                     ),
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: 8,
-                  right: 8,
+                  end: 8,
                   child: IconButton.filled(
+                    tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                     onPressed: () => Navigator.of(ctx).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -171,7 +174,7 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
   Widget _buildBody(
     AppColors colors,
     AppTextStyles styles,
-    dynamic l10n,
+    AppLocalizations l10n,
     bool isArabic,
   ) {
     if (_isLoading) {
@@ -265,40 +268,40 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
                         style: styles.badgeText.copyWith(color: colors.primary),
                       ),
                     ),
-                  if (analysis.aiModelVersion != null &&
-                      analysis.aiModelVersion!.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        analysis.aiModelVersion!,
-                        style: styles.badgeText
-                            .copyWith(color: colors.textSecondary),
-                      ),
-                    ),
-                  if (details.isMock)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.secondaryLight.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Demo AI',
-                        style: styles.badgeText.copyWith(
-                          color: colors.primaryDark,
-                        ),
-                      ),
-                    ),
+                  // if (analysis.aiModelVersion != null &&
+                  //     analysis.aiModelVersion!.isNotEmpty)
+                  //   Container(
+                  //     padding: const EdgeInsets.symmetric(
+                  //       horizontal: 10,
+                  //       vertical: 5,
+                  //     ),
+                  //     decoration: BoxDecoration(
+                  //       color: colors.surfaceVariant,
+                  //       borderRadius: BorderRadius.circular(20),
+                  //     ),
+                  //     child: Text(
+                  //       analysis.aiModelVersion!,
+                  //       style: styles.badgeText
+                  //           .copyWith(color: colors.textSecondary),
+                  //     ),
+                  //   ),
+                  // if (details.isMock)
+                  //   Container(
+                  //     padding: const EdgeInsets.symmetric(
+                  //       horizontal: 8,
+                  //       vertical: 4,
+                  //     ),
+                  //     decoration: BoxDecoration(
+                  //       color: colors.secondaryLight.withValues(alpha: 0.45),
+                  //       borderRadius: BorderRadius.circular(20),
+                  //     ),
+                  //     child: Text(
+                  //       'Demo AI',
+                  //       style: styles.badgeText.copyWith(
+                  //         color: colors.primaryDark,
+                  //       ),
+                  //     ),
+                  //   ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -573,9 +576,11 @@ class _SectionCard extends StatelessWidget {
             children: [
               Icon(icon, size: 20, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: styles.heading4.copyWith(color: colors.textPrimary),
+              Expanded(
+                child: Text(
+                  title,
+                  style: styles.heading4.copyWith(color: colors.textPrimary),
+                ),
               ),
             ],
           ),

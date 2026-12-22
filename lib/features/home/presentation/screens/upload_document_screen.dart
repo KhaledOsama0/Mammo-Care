@@ -102,6 +102,7 @@ class _UploadDocumentView extends StatelessWidget {
 
     final analysis = await scanCubit.submitAnalysis(
       genericErrorMessage: l10n.errorSomethingWrong,
+      isArabic: context.isRtl,
     );
     if (analysis == null || !context.mounted) return;
 

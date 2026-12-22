@@ -100,7 +100,7 @@ class _LogInScreenState extends State<LogInScreen> {
                       return l10n.requiredField;
                     }
                     final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
                     if (!emailRegex.hasMatch(value.trim())) {
                       return l10n.invalidEmail;
                     }

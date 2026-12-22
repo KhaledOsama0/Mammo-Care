@@ -80,6 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastName: _lastNameController.text,
       phone: _phoneController.text,
       dateOfBirth: _selectedDob,
+      isArabic: context.isRtl,
     );
 
     if (!mounted) return;
@@ -146,7 +147,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   : '—';
 
               return RefreshIndicator(
-                onRefresh: () => context.read<ProfileCubit>().loadProfile(),
+                onRefresh: () => context
+                    .read<ProfileCubit>()
+                    .loadProfile(isArabic: isArabic),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.symmetric(
@@ -196,6 +199,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     email,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: styles.bodySmall
                                         .copyWith(color: colors.textSecondary),
                                   ),

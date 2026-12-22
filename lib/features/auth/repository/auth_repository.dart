@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/app_error_formatter.dart';
 import '../model/user_model.dart';
 
 class AuthRepository {
@@ -210,6 +211,10 @@ class AuthRepository {
             : 'Network error. Please check your internet connection.';
       }
       return error.message;
+    }
+
+    if (error is StateError) {
+      return AppErrorFormatter.format(error, isArabic: isArabic);
     }
 
     return isArabic

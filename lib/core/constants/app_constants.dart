@@ -15,10 +15,10 @@ abstract class AppConstants {
   static const int maxUploadFileBytes = 50 * 1024 * 1024;
   static const int signedUrlExpirySeconds = 3600;
 
-  // AI Integration
+  // AI Integration (supplied via --dart-define-from-file=.env.json)
   static const String aiApiBaseUrl = String.fromEnvironment(
     'AI_API_URL',
-    defaultValue: 'https://twiddling-frying-penalize.ngrok-free.dev',
+    defaultValue: '',
   );
   static const String aiPredictEndpoint = String.fromEnvironment(
     'AI_PREDICT_ENDPOINT',

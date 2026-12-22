@@ -55,8 +55,9 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     super.initState();
     final authCubit = context.read<AuthCubit>();
     if (authCubit.isAuthenticated) {
-      context.read<ReportsCubit>().loadReports();
-      context.read<ProfileCubit>().loadProfile();
+      final isArabic = context.read<LocaleCubit>().isArabic;
+      context.read<ReportsCubit>().loadReports(isArabic: isArabic);
+      context.read<ProfileCubit>().loadProfile(isArabic: isArabic);
     }
   }
 
@@ -80,8 +81,9 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
           context.read<ProfileCubit>().reset();
           context.go(AppRoutes.login);
         } else if (state is Authenticated && context.mounted) {
-          context.read<ReportsCubit>().loadReports();
-          context.read<ProfileCubit>().loadProfile();
+          final isArabic = context.read<LocaleCubit>().isArabic;
+          context.read<ReportsCubit>().loadReports(isArabic: isArabic);
+          context.read<ProfileCubit>().loadProfile(isArabic: isArabic);
         }
       },
       child: MainShellScope(

@@ -292,7 +292,7 @@ void main() {
       });
 
       final service = HttpAiAnalysisService(
-        baseUrl: 'https://twiddling-frying-penalize.ngrok-free.dev',
+        baseUrl: 'https://ai.example.invalid',
         httpClient: mockClient,
       );
 
@@ -304,7 +304,7 @@ void main() {
       expect(capturedRequest.method, 'POST');
       expect(
         capturedRequest.url.toString(),
-        'https://twiddling-frying-penalize.ngrok-free.dev/predict',
+        'https://ai.example.invalid/predict',
       );
       expect(capturedRequest.headers['ngrok-skip-browser-warning'], 'true');
       expect(capturedBody, contains('name="cc_image"'));

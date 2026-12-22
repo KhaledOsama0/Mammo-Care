@@ -43,11 +43,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
         if (state is PasswordResetSent) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                context.isRtl
-                    ? 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.'
-                    : 'Password reset link sent to your email.',
-              ),
+              content: Text(l10n.passwordResetSentPrompt),
               backgroundColor: colors.primary,
               behavior: SnackBarBehavior.floating,
             ),
@@ -93,7 +89,7 @@ class _ForgotPassScreenState extends State<ForgotPassScreen> {
                       return l10n.requiredField;
                     }
                     final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
                     if (!emailRegex.hasMatch(value.trim())) {
                       return l10n.invalidEmail;
                     }

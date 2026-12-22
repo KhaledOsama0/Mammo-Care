@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/context_ext.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Gradient welcome card: avatar initial, greeting, display name and email.
 class WelcomeUserCard extends StatelessWidget {
@@ -14,6 +15,13 @@ class WelcomeUserCard extends StatelessWidget {
 
   final String displayName;
   final String email;
+
+  String _greetingText(AppLocalizations l10n) {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return l10n.goodMorning;
+    if (hour < 17) return l10n.goodAfternoon;
+    return l10n.goodEvening;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +71,7 @@ class WelcomeUserCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.goodMorning,
+                  _greetingText(l10n),
                   style: styles.bodyMedium.copyWith(
                     color: colors.onPrimary.withValues(alpha: 0.85),
                   ),

@@ -321,5 +321,10 @@
   "profileSaved": "Profile updated successfully.",
   "personalDetails": "Personal details",
   "signInRequiredAction": "Please sign in to save and view your records.",
-  "navScan": "Scan"
+  "navScan": "Scan",
+  "demoAiBadge": "Demo AI",
+  "signOutConfirmPrompt": "Are you sure you want to sign out?",
+  "accountCreatedConfirmEmail": "Account created! Please check your email to confirm your account.",
+  "passwordResetSentPrompt": "Password reset link sent to your email.",
+  "passwordUpdatedSuccess": "Password updated successfully. You can now sign in."
 }

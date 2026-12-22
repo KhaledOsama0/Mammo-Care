@@ -54,11 +54,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           if (state.needsEmailConfirmation) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  context.isRtl
-                      ? 'تم إنشاء الحساب بنجاح! يرجى مراجعة بريدك الإلكتروني لتأكيد حسابك.'
-                      : 'Account created! Please check your email to confirm your account.',
-                ),
+                content: Text(l10n.accountCreatedConfirmEmail),
                 backgroundColor: colors.primary,
                 behavior: SnackBarBehavior.floating,
                 duration: const Duration(seconds: 4),
@@ -143,7 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       return l10n.requiredField;
                     }
                     final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
                     if (!emailRegex.hasMatch(value.trim())) {
                       return l10n.invalidEmail;
                     }

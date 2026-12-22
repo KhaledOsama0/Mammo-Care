@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/app_error_formatter.dart';
 import '../model/analysis_model.dart';
 import '../model/picked_upload_file.dart';
 import '../repository/analysis_repository.dart';
@@ -110,6 +111,7 @@ class ScanCubit extends Cubit<ScanState> {
 
   Future<AnalysisModel?> submitAnalysis({
     required String genericErrorMessage,
+    bool isArabic = false,
   }) async {
     if (!state.canSubmit) return null;
 
@@ -140,7 +142,11 @@ class ScanCubit extends Cubit<ScanState> {
       );
       return result;
     } catch (e) {
-      final message = e.toString().replaceFirst('Exception: ', '').trim();
+      final message = AppErrorFormatter.format(
+        e,
+        isArabic: isArabic,
+        fallback: genericErrorMessage,
+      );
       emit(
         state.copyWith(
           isSubmitting: false,

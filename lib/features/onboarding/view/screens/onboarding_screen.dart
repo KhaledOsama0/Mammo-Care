@@ -188,7 +188,7 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
                                     size: 20,
                                     color: colors.textSecondary,
                                   ),
-                                  tooltip: 'Toggle Theme',
+                                  tooltip: context.l10n.themeTitle,
                                   onPressed: () {
                                     context.read<ThemeCubit>().toggleTheme();
                                   },

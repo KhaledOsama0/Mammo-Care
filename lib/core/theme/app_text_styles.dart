@@ -63,26 +63,27 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   }) {
     final heading = isArabic ? 'Cairo' : 'Manrope';
     final body = isArabic ? 'Cairo' : 'DMSans';
+    double ls(double value) => isArabic ? 0.0 : value;
 
     return AppTextStyles(
       displayLarge: TextStyle(
         fontFamily: heading, fontSize: 40,
-        fontWeight: FontWeight.w700, letterSpacing: -1.5,
+        fontWeight: FontWeight.w700, letterSpacing: ls(-1.5),
         color: textPrimary, height: 1.1,
       ),
       displayMedium: TextStyle(
         fontFamily: heading, fontSize: 33,
-        fontWeight: FontWeight.w600, letterSpacing: -1.32,
+        fontWeight: FontWeight.w600, letterSpacing: ls(-1.32),
         color: textPrimary, height: 1.13,
       ),
       heading1: TextStyle(
         fontFamily: heading, fontSize: 26,
-        fontWeight: FontWeight.w700, letterSpacing: -0.5,
+        fontWeight: FontWeight.w700, letterSpacing: ls(-0.5),
         color: textPrimary, height: 1.25,
       ),
       heading2: TextStyle(
         fontFamily: heading, fontSize: 21,
-        fontWeight: FontWeight.w700, letterSpacing: -0.3,
+        fontWeight: FontWeight.w700, letterSpacing: ls(-0.3),
         color: textPrimary, height: 1.3,
       ),
       heading3: TextStyle(
@@ -123,7 +124,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       labelSmall: TextStyle(
         fontFamily: body, fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: textSecondary, letterSpacing: 0.5, height: 1.3,
+        color: textSecondary, letterSpacing: ls(0.5), height: 1.3,
       ),
       caption: TextStyle(
         fontFamily: body, fontSize: 12,
@@ -133,27 +134,27 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       overline: TextStyle(
         fontFamily: body, fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: textSecondary, letterSpacing: 1.32, height: 1.4,
+        color: textSecondary, letterSpacing: ls(1.32), height: 1.4,
       ),
-      brandName: const TextStyle(
-        fontFamily: 'Manrope', fontSize: 11,
-        fontWeight: FontWeight.w700, letterSpacing: 1.32,
-        color: Color(0xFFD5E9EF), height: 1.4,
+      brandName: TextStyle(
+        fontFamily: heading, fontSize: 11,
+        fontWeight: FontWeight.w700, letterSpacing: ls(1.32),
+        color: const Color(0xFFD5E9EF), height: 1.4,
       ),
       navLabel: TextStyle(
         fontFamily: body, fontSize: 11,
         fontWeight: FontWeight.w500,
         color: textSecondary, height: 1.3,
       ),
-      buttonText: const TextStyle(
-        fontFamily: 'DMSans', fontSize: 15,
+      buttonText: TextStyle(
+        fontFamily: body, fontSize: 15,
         fontWeight: FontWeight.w700,
         color: Colors.white, height: 1.4,
       ),
-      inputLabel: const TextStyle(
-        fontFamily: 'DMSans', fontSize: 11,
+      inputLabel: TextStyle(
+        fontFamily: body, fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF497981), letterSpacing: 0.2, height: 1.5,
+        color: const Color(0xFF497981), letterSpacing: ls(0.2), height: 1.5,
       ),
       inputText: TextStyle(
         fontFamily: body, fontSize: 14,
@@ -165,13 +166,13 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
         fontWeight: FontWeight.w400,
         color: textHint, height: 1.5,
       ),
-      badgeText: const TextStyle(
-        fontFamily: 'DMSans', fontSize: 11,
+      badgeText: TextStyle(
+        fontFamily: body, fontSize: 11,
         fontWeight: FontWeight.w600, height: 1.2,
       ),
       sectionHeader: TextStyle(
         fontFamily: body, fontSize: 11,
-        fontWeight: FontWeight.w700, letterSpacing: 1.1,
+        fontWeight: FontWeight.w700, letterSpacing: ls(1.1),
         color: textSecondary, height: 1.4,
       ),
     );

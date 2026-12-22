@@ -520,4 +520,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navScan => 'Scan';
+
+  @override
+  String get demoAiBadge => 'Demo AI';
+
+  @override
+  String get signOutConfirmPrompt => 'Are you sure you want to sign out?';
+
+  @override
+  String get accountCreatedConfirmEmail =>
+      'Account created! Please check your email to confirm your account.';
+
+  @override
+  String get passwordResetSentPrompt =>
+      'Password reset link sent to your email.';
+
+  @override
+  String get passwordUpdatedSuccess =>
+      'Password updated successfully. You can now sign in.';
 }

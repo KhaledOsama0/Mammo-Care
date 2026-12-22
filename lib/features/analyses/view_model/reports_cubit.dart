@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/utils/app_error_formatter.dart';
 import '../model/analysis_model.dart';
 import '../repository/analysis_repository.dart';
 import 'reports_state.dart';
@@ -10,7 +11,7 @@ class ReportsCubit extends Cubit<ReportsState> {
 
   final AnalysisRepository _repository;
 
-  Future<void> loadReports() async {
+  Future<void> loadReports({bool isArabic = false}) async {
     emit(
       state.copyWith(
         loadStatus: ReportsLoadStatus.loading,
@@ -30,7 +31,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       emit(
         state.copyWith(
           loadStatus: ReportsLoadStatus.error,
-          errorMessage: e.toString().replaceFirst('Exception: ', '').trim(),
+          errorMessage: AppErrorFormatter.format(e, isArabic: isArabic),
         ),
       );
     }
@@ -55,7 +56,10 @@ class ReportsCubit extends Cubit<ReportsState> {
     );
   }
 
-  Future<bool> deleteReport(AnalysisModel analysis) async {
+  Future<bool> deleteReport(
+    AnalysisModel analysis, {
+    bool isArabic = false,
+  }) async {
     emit(state.copyWith(deletingId: analysis.id, clearError: true));
     try {
       await _repository.deleteAnalysis(analysis);
@@ -72,7 +76,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       emit(
         state.copyWith(
           clearDeleting: true,
-          errorMessage: e.toString().replaceFirst('Exception: ', '').trim(),
+          errorMessage: AppErrorFormatter.format(e, isArabic: isArabic),
         ),
       );
       return false;

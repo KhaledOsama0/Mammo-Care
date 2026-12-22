@@ -44,11 +44,7 @@ class _ResetPassScreenState extends State<ResetPassScreen> {
         if (state is PasswordUpdated) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                context.isRtl
-                    ? 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.'
-                    : 'Password updated successfully. You can now sign in.',
-              ),
+              content: Text(l10n.passwordUpdatedSuccess),
               backgroundColor: colors.primary,
               behavior: SnackBarBehavior.floating,
             ),

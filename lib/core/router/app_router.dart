@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/analyses/model/analysis_model.dart';
 import '../../features/analyses/presentation/screens/analysis_result_screen.dart';
@@ -7,6 +8,8 @@ import '../../features/auth/presentation/screens/forgot_pass_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/reset_pass_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
+import '../../features/auth/view_model/auth_cubit.dart';
+import '../../features/auth/view_model/auth_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/upload_document_screen.dart';
 import '../../features/onboarding/view/screens/onboarding_screen.dart';
@@ -19,9 +22,41 @@ final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'root');
 
 class AppRouter {
+  static bool _isProtectedLocation(String location) {
+    return location == AppRoutes.home ||
+        location == AppRoutes.scan ||
+        location == AppRoutes.profile ||
+        location == AppRoutes.reports ||
+        location.startsWith('${AppRoutes.reports}/');
+  }
+
+  static String? handleRedirect(BuildContext context, GoRouterState state) {
+    final location = state.matchedLocation;
+
+    bool isAuthed = false;
+    try {
+      final authCubit = context.read<AuthCubit>();
+      isAuthed = authCubit.isAuthenticated || authCubit.state is Authenticated;
+    } catch (_) {
+      isAuthed = false;
+    }
+
+    if (_isProtectedLocation(location) && !isAuthed) {
+      return AppRoutes.login;
+    }
+
+    if (isAuthed &&
+        (location == AppRoutes.login || location == AppRoutes.register)) {
+      return AppRoutes.home;
+    }
+
+    return null;
+  }
+
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
+    redirect: handleRedirect,
     routes: [
       GoRoute(
         path: AppRoutes.splash,

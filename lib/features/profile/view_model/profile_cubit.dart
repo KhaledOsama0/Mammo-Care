@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/utils/app_error_formatter.dart';
 import '../repository/profile_repository.dart';
 import 'profile_state.dart';
 
@@ -13,7 +14,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(const ProfileState());
   }
 
-  Future<void> loadProfile() async {
+  Future<void> loadProfile({bool isArabic = false}) async {
     emit(state.copyWith(status: ProfileStatus.loading, clearError: true));
     try {
       final profile = await _repository.getProfile();
@@ -22,7 +23,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          errorMessage: e.toString().replaceFirst('Exception: ', '').trim(),
+          errorMessage: AppErrorFormatter.format(e, isArabic: isArabic),
         ),
       );
     }
@@ -33,6 +34,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     required String lastName,
     String? phone,
     DateTime? dateOfBirth,
+    bool isArabic = false,
   }) async {
     emit(state.copyWith(status: ProfileStatus.saving, clearError: true));
     try {
@@ -48,7 +50,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          errorMessage: e.toString().replaceFirst('Exception: ', '').trim(),
+          errorMessage: AppErrorFormatter.format(e, isArabic: isArabic),
         ),
       );
       return false;

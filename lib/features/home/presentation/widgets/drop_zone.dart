@@ -50,6 +50,7 @@ class DropZone extends StatelessWidget {
               SizedBox(height: 14.h),
               Text(
                 label,
+                textAlign: TextAlign.center,
                 style: styles.heading4.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colors.textPrimary,
@@ -58,6 +59,7 @@ class DropZone extends StatelessWidget {
               SizedBox(height: 4.h),
               Text(
                 hint,
+                textAlign: TextAlign.center,
                 style: styles.bodySmall.copyWith(color: colors.textSecondary),
               ),
             ],

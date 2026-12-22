@@ -26,7 +26,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
     super.initState();
     final cubit = context.read<ReportsCubit>();
     if (cubit.state.loadStatus == ReportsLoadStatus.initial) {
-      cubit.loadReports();
+      final isArabic =
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ar';
+      cubit.loadReports(isArabic: isArabic);
     }
   }
 
@@ -57,7 +59,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
 
     if (confirmed == true && context.mounted) {
-      final deleted = await context.read<ReportsCubit>().deleteReport(analysis);
+      final deleted = await context.read<ReportsCubit>().deleteReport(
+            analysis,
+            isArabic: context.isRtl,
+          );
       if (deleted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.reportDeleted)),
@@ -84,7 +89,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
           child: BlocBuilder<ReportsCubit, ReportsState>(
             builder: (context, state) {
               return RefreshIndicator(
-                onRefresh: () => context.read<ReportsCubit>().loadReports(),
+                onRefresh: () => context
+                    .read<ReportsCubit>()
+                    .loadReports(isArabic: isArabic),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.symmetric(
@@ -114,8 +121,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         IconButton(
                           tooltip: l10n.retry,
-                          onPressed: () =>
-                              context.read<ReportsCubit>().loadReports(),
+                          onPressed: () => context
+                              .read<ReportsCubit>()
+                              .loadReports(isArabic: isArabic),
                           icon: Icon(
                             Icons.refresh_rounded,
                             color: colors.primary,
@@ -207,8 +215,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         state.analyses.isEmpty)
                       _ErrorBox(
                         message: state.errorMessage ?? l10n.errorSomethingWrong,
-                        onRetry: () =>
-                            context.read<ReportsCubit>().loadReports(),
+                        onRetry: () => context
+                            .read<ReportsCubit>()
+                            .loadReports(isArabic: isArabic),
                       )
                     else if (state.filteredAnalyses.isEmpty)
                       _EmptyReportsCard(
@@ -228,7 +237,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
-                                mainAxisExtent: 176,
+                                mainAxisExtent: 212,
                               ),
                               itemBuilder: (context, index) {
                                 final item = items[index];
